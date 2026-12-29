@@ -1,0 +1,46 @@
+[project]
+name = "availability"
+version = "0.1.0"
+description = "Rebuild power unit availability time series from outage messages"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = ["pydantic>=2.7"]
+
+[dependency-groups]
+dev = ["import-linter>=2.0", "mypy>=1.10", "pytest>=8.0", "ruff>=0.6"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/availability"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "--import-mode=importlib"
+
+[tool.ruff]
+line-length = 120
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "RUF"]
+
+[tool.mypy]
+strict = true
+plugins = ["pydantic.mypy"]
+files = ["src", "tests"]
+
+[tool.importlinter]
+root_package = "availability"
+
+[[tool.importlinter.contracts]]
+name = "Domain cannot call infrastructure"
+type = "forbidden"
+source_modules = ["availability.domain"]
+forbidden_modules = ["availability.infrastructure"]
+
+[[tool.importlinter.contracts]]
+name = "Use cases are independent"
+type = "independence"
+modules = ["availability.domain.use_cases.*"]

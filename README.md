@@ -1,0 +1,96 @@
+# Outage availability reconstruction
+
+A small library that rebuilds the availability time series of a power unit from the outage messages (UMM) known at a
+given time.
+
+```python
+from availability import evaluate
+
+evaluate("""
+cap: prod_a               | 9-
+umm t0: edf, foo#1+prod_a | 11
+ava t0: edf, prod_a       | 8-
+""")  # []
+```
+
+`evaluate` returns one readable failure for each `ava` line that does not match, for example
+`line 4: ava t0: edf, prod_a: expected 9-, got 8-`. A malformed or incoherent scenario raises an exception instead.
+
+## Run the tests
+
+Requires [uv](https://docs.astral.sh/uv/) and Python 3.12 or later.
+
+```bash
+uv run pytest
+```
+
+Other checks:
+
+```bash
+uv run ruff check && uv run ruff format --check && uv run mypy && uv run lint-imports
+```
+
+## Design
+
+```
+src/availability/
+├── domain/use_cases/reconstruct_availability/
+│   ├── reconstruct_availability_use_case.py   the reconstruction rules
+│   ├── model.py                               request, response, outage message, slot values
+│   ├── exceptions.py
+│   └── services/                              ports: capacities, outage messages
+└── infrastructure/
+    ├── dsl/                                   parser, slot codec, evaluate()
+    └── persistence/in_memory/                 adapters of the two ports
+```
+
+The code is organised around the use case. Its folder holds everything it needs: rules, model, exceptions and ports.
+There are no entities or aggregates, because nothing here has a lifecycle to protect: the input is immutable and the
+output is computed. There is no application layer either, because it would only forward calls.
+
+The domain does not know the DSL. `evaluate` is an entry point like an HTTP route or a CLI would be: it parses the text,
+runs the use case once per `ava` line and compares the results.
+
+| To add… | Change… |
+| --- | --- |
+| A real source (EDF, a database) | a new adapter of the ports |
+| MW values instead of digits | nothing in the domain, values are plain integers |
+| A new business question | a new folder in `domain/use_cases/`, with its own model |
+
+## Algorithm
+
+For one query:
+
+1. Load the messages of the provider and unit published up to the query time.
+2. For each message ID, keep only the latest version.
+3. For each slot, among the messages with a value, take the highest `(published_at, unavailable)` pair. The later
+   publication wins, and the highest unavailability breaks ties.
+4. Return `max(capacity - unavailable, 0)`, or unknown when the capacity is unknown.
+
+## Complexity
+
+With `S` slots, `M` messages in the scenario, `m` messages for the queried provider and unit, and `Q` queries:
+
+- parsing and indexing: `O(M × S)` time and memory;
+- one query: `O(m × S)` time, `O(m + S)` additional memory;
+- all queries: `O(Q × m × S)`.
+
+Each query is computed from scratch. This keeps the code stateless and independent of input order. With many queries on
+the same unit, sorting them by time and applying messages incrementally would avoid the repeated work, at the cost of
+handling the slots that a new version uncovers.
+
+## Assumptions
+
+- **Version order**: the version number decides, not the publication time. An older version that arrives late is ignored.
+- **Publication time after an update**: an updated message competes with other messages using the publication time of its
+  latest version.
+- **`-` and `0` differ**: `-` says nothing about the slot, so another message can apply. `0` states that nothing is
+  unavailable, and wins over an earlier outage.
+- **Cleared slots**: a new version replaces the whole previous one. Slots it leaves empty go back to other active
+  messages, or to full capacity.
+- **Same version published twice**: the later publication wins. At the same time, the highest unavailability wins.
+- **Scope of a version**: versions are tracked per provider and unit. `foo#2+prod_a` does not replace `foo#1+prod_b`.
+- **Outage above capacity**: availability stops at 0 (public case 2).
+- **As-of**: `ava t2` includes messages published at `t2`. The order of the lines in the scenario has no effect.
+- **Invalid input**: an unparseable line, a duplicate capacity, a queried unit without capacity, or a message whose slot
+  count differs from the capacity raises an exception. Guessing would hide a data problem.
