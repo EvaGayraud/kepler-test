@@ -7,11 +7,11 @@ from availability.domain.availability.use_cases.reconstruct_availability.excepti
     SlotCountMismatchException,
     UnknownUnitCapacityException,
 )
-from availability.domain.availability.use_cases.reconstruct_availability.model import (
-    OutageMessage,
+from availability.domain.availability.use_cases.reconstruct_availability.model.outage_message import OutageMessage
+from availability.domain.availability.use_cases.reconstruct_availability.model.reconstruct_availability_request import (
     ReconstructAvailabilityRequest,
-    SlotValues,
 )
+from availability.domain.availability.use_cases.reconstruct_availability.model.slot_values import SlotValues
 from availability.domain.availability.use_cases.reconstruct_availability.reconstruct_availability_use_case import (
     ReconstructAvailabilityUseCase,
 )

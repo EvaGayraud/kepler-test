@@ -1,7 +1,7 @@
 from collections import defaultdict
 from collections.abc import Iterable
 
-from availability.domain.availability.use_cases.reconstruct_availability.model import OutageMessage
+from availability.domain.availability.use_cases.reconstruct_availability.model.outage_message import OutageMessage
 from availability.domain.availability.use_cases.reconstruct_availability.services.outage_message_repository import (
     OutageMessageRepository,
 )

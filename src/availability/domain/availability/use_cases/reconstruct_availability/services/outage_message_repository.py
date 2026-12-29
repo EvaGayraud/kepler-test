@@ -1,6 +1,6 @@
 from abc import ABC, abstractmethod
 
-from availability.domain.availability.use_cases.reconstruct_availability.model import OutageMessage
+from availability.domain.availability.use_cases.reconstruct_availability.model.outage_message import OutageMessage
 
 
 class OutageMessageRepository(ABC):

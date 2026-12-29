@@ -36,7 +36,7 @@ uv run ruff check && uv run ruff format --check && uv run mypy && uv run lint-im
 src/availability/
 ├── domain/availability/use_cases/reconstruct_availability/
 │   ├── reconstruct_availability_use_case.py   the reconstruction rules
-│   ├── model.py                               request, response, outage message, slot values
+│   ├── model/                                 one file per class: request, response, outage message, slot values
 │   ├── exceptions.py
 │   └── services/                              ports: capacities, outage messages
 └── infrastructure/

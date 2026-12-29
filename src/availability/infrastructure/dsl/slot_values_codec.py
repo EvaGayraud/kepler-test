@@ -1,4 +1,4 @@
-from availability.domain.availability.use_cases.reconstruct_availability.model import SlotValues
+from availability.domain.availability.use_cases.reconstruct_availability.model.slot_values import SlotValues
 
 EMPTY_SLOT = "-"
 
