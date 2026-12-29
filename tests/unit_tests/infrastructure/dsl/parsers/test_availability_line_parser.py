@@ -16,8 +16,11 @@ def sut() -> AvailabilityLineParser:
     return AvailabilityLineParser(DigitSlotValuesCodec())
 
 
-def test_that_availability_line_parser_parse_with_valid_line_successful(sut: AvailabilityLineParser) -> None:
-    line = ScenarioLine(number=1, text="ava t13: edf, prod_a | 8-")
+@pytest.mark.parametrize(
+    "text", ["ava t13: edf, prod_a | 8-", "ava t13:edf,prod_a|8-", "ava  t13 : edf , prod_a  |  8-"]
+)
+def test_that_availability_line_parser_parse_with_valid_line_successful(sut: AvailabilityLineParser, text: str) -> None:
+    line = ScenarioLine(number=1, text=text)
     builder = ScenarioBuilder()
 
     sut.parse(line, builder)

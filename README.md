@@ -47,7 +47,7 @@ src/availability/
 │   ├── reconstruct_availability_use_case.py   runs the steps, delegates the rules
 │   ├── reconstruct_availability_request.py    the as-of query
 │   ├── reconstruct_availability_response.py   the availability by slot
-│   ├── model/                                 outage message, slot values
+│   ├── model/                                 unit capacity, outage message, slot values
 │   ├── filters/                               what the use case asks the message repository for
 │   ├── rules/                                 one class per reconstruction rule
 │   ├── exceptions.py
@@ -117,5 +117,8 @@ handling the slots that a new version uncovers.
 - **Scope of a version**: versions are tracked per provider and unit. `foo#2+prod_a` does not replace `foo#1+prod_b`.
 - **Outage above capacity**: availability stops at 0 (public case 2).
 - **As-of**: `ava t2` includes messages published at `t2`. The order of the lines in the scenario has no effect.
-- **Invalid input**: an unparseable line, a duplicate capacity, a queried unit without capacity, or a message whose slot
-  count differs from the capacity raises an exception. Guessing would hide a data problem.
+- **Invalid input**: an unparseable line or a duplicate capacity raises an exception. So does an `ava` query on a unit without
+  capacity, or one that uses a message whose slot count differs from the capacity. Guessing would hide a data problem.
+  A message that no query uses (other unit, later publication, replaced version) is parsed, but its unit and slot count
+  are not checked.
+- **Spaces**: spaces around `:`, `,`, `#`, `+` and `|` are optional. Names cannot contain spaces.

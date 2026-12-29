@@ -13,8 +13,18 @@ def sut() -> OutageMessageLineParser:
     return OutageMessageLineParser(DigitSlotValuesCodec())
 
 
-def test_that_outage_message_line_parser_parse_with_valid_line_successful(sut: OutageMessageLineParser) -> None:
-    line = ScenarioLine(number=1, text="umm t12: edf, 05470_EDF_T_00300012#10+prod_a | 1-")
+@pytest.mark.parametrize(
+    "text",
+    [
+        "umm t12: edf, 05470_EDF_T_00300012#10+prod_a | 1-",
+        "umm t12:edf,05470_EDF_T_00300012#10+prod_a|1-",
+        "umm  t12 : edf , 05470_EDF_T_00300012 # 10 + prod_a  |  1-",
+    ],
+)
+def test_that_outage_message_line_parser_parse_with_valid_line_successful(
+    sut: OutageMessageLineParser, text: str
+) -> None:
+    line = ScenarioLine(number=1, text=text)
     builder = ScenarioBuilder()
 
     sut.parse(line, builder)

@@ -1,14 +1,14 @@
-from collections.abc import Mapping
+from collections.abc import Iterable
 
-from availability.domain.availability.use_cases.reconstruct_availability.model.slot_values import SlotValues
+from availability.domain.availability.use_cases.reconstruct_availability.model.unit_capacity import UnitCapacity
 from availability.domain.availability.use_cases.reconstruct_availability.services.capacity_repository import (
     CapacityRepository,
 )
 
 
 class InMemoryCapacityRepository(CapacityRepository):
-    def __init__(self, capacities: Mapping[str, SlotValues]) -> None:
-        self._capacities = dict(capacities)
+    def __init__(self, capacities: Iterable[UnitCapacity]) -> None:
+        self._capacities = {capacity.unit: capacity for capacity in capacities}
 
-    def retrieve(self, unit: str) -> SlotValues | None:
+    def retrieve(self, unit: str) -> UnitCapacity | None:
         return self._capacities.get(unit)

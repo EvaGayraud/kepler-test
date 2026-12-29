@@ -13,7 +13,7 @@ class AvailabilityLineParser(RegexLineParser):
     @property
     def _pattern(self) -> re.Pattern[str]:
         return re.compile(
-            rf"ava\s+{self._TIME}:\s*(?P<provider>{self._NAME})\s*,\s*(?P<unit>{self._NAME}){self._SLOTS}"
+            rf"ava\s+{self._TIME}\s*:\s*(?P<provider>{self._NAME})\s*,\s*(?P<unit>{self._NAME}){self._SLOTS}"
         )
 
     def _add(self, match: re.Match[str], line: ScenarioLine, builder: ScenarioBuilder) -> None:

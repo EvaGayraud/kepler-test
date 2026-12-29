@@ -2,7 +2,7 @@ from availability.domain.availability.use_cases.reconstruct_availability.excepti
 from availability.domain.availability.use_cases.reconstruct_availability.filters.list_outage_message_filter import (
     ListOutageMessageFilter,
 )
-from availability.domain.availability.use_cases.reconstruct_availability.model.slot_values import SlotValues
+from availability.domain.availability.use_cases.reconstruct_availability.model.unit_capacity import UnitCapacity
 from availability.domain.availability.use_cases.reconstruct_availability.reconstruct_availability_request import (
     ReconstructAvailabilityRequest,
 )
@@ -45,25 +45,25 @@ class ReconstructAvailabilityUseCase(ReconstructingAvailabilityUseCase):
         self._unavailability_resolver = unavailability_resolver
 
     def execute(self, request: ReconstructAvailabilityRequest) -> ReconstructAvailabilityResponse:
-        capacity_by_slot = self._retrieve_capacity(request.unit)
+        unit_capacity = self._retrieve_capacity(request.unit)
         messages = self._outage_message_repository.list(
             ListOutageMessageFilter(provider=request.provider, unit=request.unit, published_until=request.as_of)
         )
         active_messages = self._active_message_selector.select(messages)
-        self._slot_count_validator.validate(capacity_by_slot, active_messages)
+        self._slot_count_validator.validate(unit_capacity, active_messages)
 
         return ReconstructAvailabilityResponse(
             availability_by_slot=tuple(
                 self._compute_availability(capacity, self._unavailability_resolver.resolve(active_messages, slot))
-                for slot, capacity in enumerate(capacity_by_slot)
+                for slot, capacity in enumerate(unit_capacity.capacity_by_slot)
             )
         )
 
-    def _retrieve_capacity(self, unit: str) -> SlotValues:
-        capacity_by_slot = self._capacity_repository.retrieve(unit)
-        if capacity_by_slot is None:
+    def _retrieve_capacity(self, unit: str) -> UnitCapacity:
+        unit_capacity = self._capacity_repository.retrieve(unit)
+        if unit_capacity is None:
             raise UnknownUnitCapacityException(f"No capacity known for unit {unit}")
-        return capacity_by_slot
+        return unit_capacity
 
     def _compute_availability(self, capacity: int | None, unavailable: int) -> int | None:
         if capacity is None:

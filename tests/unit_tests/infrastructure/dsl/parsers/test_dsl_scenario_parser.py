@@ -24,7 +24,7 @@ def test_that_dsl_scenario_parser_parse_with_supported_line_successful() -> None
 
 
 def test_that_dsl_scenario_parser_parse_without_line_successful() -> None:
-    assert DslScenarioParser([]).parse("\n  \n") == Scenario(capacities={}, messages=(), expectations=())
+    assert DslScenarioParser([]).parse("\n  \n") == Scenario(capacities=(), messages=(), expectations=())
 
 
 def test_that_dsl_scenario_parser_parse_with_unsupported_line_failed() -> None:

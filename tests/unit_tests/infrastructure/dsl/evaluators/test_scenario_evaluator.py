@@ -34,5 +34,5 @@ def test_that_scenario_evaluator_evaluate_with_expectation_successful(
     failure_formatter.format.return_value = "failure"
     sut = ScenarioEvaluator(use_case, failure_formatter)
 
-    assert sut.evaluate(Scenario(capacities={}, messages=(), expectations=(EXPECTATION,))) == failures
+    assert sut.evaluate(Scenario(capacities=(), messages=(), expectations=(EXPECTATION,))) == failures
     use_case.execute.assert_called_once_with(EXPECTATION.request)

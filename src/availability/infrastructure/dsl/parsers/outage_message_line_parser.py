@@ -10,8 +10,9 @@ class OutageMessageLineParser(RegexLineParser):
     @property
     def _pattern(self) -> re.Pattern[str]:
         return re.compile(
-            rf"umm\s+{self._TIME}:\s*(?P<provider>{self._NAME})\s*,"
-            rf"\s*(?P<message_id>{self._NAME})#(?P<version>[0-9]+)\+(?P<unit>{self._NAME}){self._SLOTS}"
+            rf"umm\s+{self._TIME}\s*:\s*(?P<provider>{self._NAME})\s*,"
+            rf"\s*(?P<message_id>{self._NAME})\s*#\s*(?P<version>[0-9]+)"
+            rf"\s*\+\s*(?P<unit>{self._NAME}){self._SLOTS}"
         )
 
     def _add(self, match: re.Match[str], line: ScenarioLine, builder: ScenarioBuilder) -> None:

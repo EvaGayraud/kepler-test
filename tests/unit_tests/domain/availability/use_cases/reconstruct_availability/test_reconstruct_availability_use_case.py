@@ -12,6 +12,7 @@ from availability.domain.availability.use_cases.reconstruct_availability.filters
 )
 from availability.domain.availability.use_cases.reconstruct_availability.model.outage_message import OutageMessage
 from availability.domain.availability.use_cases.reconstruct_availability.model.slot_values import SlotValues
+from availability.domain.availability.use_cases.reconstruct_availability.model.unit_capacity import UnitCapacity
 from availability.domain.availability.use_cases.reconstruct_availability.reconstruct_availability_request import (
     ReconstructAvailabilityRequest,
 )
@@ -50,7 +51,9 @@ def outage(message_id: str, version: int, published_at: int, unavailable_by_slot
 
 def reconstruct(capacity_by_slot: SlotValues | None, messages: list[OutageMessage]) -> SlotValues:
     capacity_repository = Mock(spec=CapacityRepository)
-    capacity_repository.retrieve.return_value = capacity_by_slot
+    capacity_repository.retrieve.return_value = (
+        None if capacity_by_slot is None else UnitCapacity(unit="prod_a", capacity_by_slot=capacity_by_slot)
+    )
     outage_message_repository = Mock(spec=OutageMessageRepository)
     outage_message_repository.list.return_value = messages
     sut = ReconstructAvailabilityUseCase(
