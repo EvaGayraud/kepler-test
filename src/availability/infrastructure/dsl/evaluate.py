@@ -1,6 +1,9 @@
 from availability.domain.availability.use_cases.reconstruct_availability.reconstruct_availability_use_case import (
     ReconstructAvailabilityUseCase,
 )
+from availability.domain.availability.use_cases.reconstruct_availability.services.reconstructing_availability_use_case import (
+    ReconstructingAvailabilityUseCase,
+)
 from availability.infrastructure.dsl.scenario_parser import parse_scenario
 from availability.infrastructure.dsl.slot_values_codec import encode_slot_values
 from availability.infrastructure.persistence.in_memory.in_memory_capacity_repository import InMemoryCapacityRepository
@@ -18,7 +21,7 @@ from availability.infrastructure.persistence.in_memory.specifications.outage_mes
 def evaluate(scenario: str) -> list[str]:
     """Return an empty list if all ava lines match, otherwise human-readable failures."""
     parsed = parse_scenario(scenario)
-    use_case = ReconstructAvailabilityUseCase(
+    use_case: ReconstructingAvailabilityUseCase = ReconstructAvailabilityUseCase(
         capacity_repository=InMemoryCapacityRepository(parsed.capacities),
         outage_message_repository=InMemoryOutageMessageRepository(
             messages=parsed.messages,

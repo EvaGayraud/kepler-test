@@ -19,9 +19,12 @@ from availability.domain.availability.use_cases.reconstruct_availability.service
 from availability.domain.availability.use_cases.reconstruct_availability.services.outage_message_repository import (
     OutageMessageRepository,
 )
+from availability.domain.availability.use_cases.reconstruct_availability.services.reconstructing_availability_use_case import (
+    ReconstructingAvailabilityUseCase,
+)
 
 
-class ReconstructAvailabilityUseCase:
+class ReconstructAvailabilityUseCase(ReconstructingAvailabilityUseCase):
     def __init__(
         self,
         capacity_repository: CapacityRepository,

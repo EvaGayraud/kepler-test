@@ -41,10 +41,10 @@ src/availability/
 │   ├── model/                                 outage message, slot values
 │   ├── filters/                               what the use case asks the message repository for
 │   ├── exceptions.py
-│   └── services/                              ports: capacities, outage messages
+│   └── services/                              ports: the use case, capacities, outage messages
 └── infrastructure/
     ├── dsl/                                   parser, slot codec, evaluate()
-    └── persistence/in_memory/                 adapters of the two ports, criteria and specifications
+    └── persistence/in_memory/                 adapters of the two repository ports, criteria and specifications
 ```
 
 The domain is split into business modules, here only `availability`, and each module into use cases. A use case folder holds everything it needs: rules, model, exceptions and ports.
