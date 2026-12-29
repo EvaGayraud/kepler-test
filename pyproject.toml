@@ -41,6 +41,11 @@ source_modules = ["availability.domain"]
 forbidden_modules = ["availability.infrastructure"]
 
 [[tool.importlinter.contracts]]
+name = "Domain modules are independent"
+type = "independence"
+modules = ["availability.domain.*"]
+
+[[tool.importlinter.contracts]]
 name = "Use cases are independent"
 type = "independence"
-modules = ["availability.domain.use_cases.*"]
+modules = ["availability.domain.*.use_cases.*"]

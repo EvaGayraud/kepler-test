@@ -1,4 +1,4 @@
-from availability.domain.use_cases.reconstruct_availability.reconstruct_availability_use_case import (
+from availability.domain.availability.use_cases.reconstruct_availability.reconstruct_availability_use_case import (
     ReconstructAvailabilityUseCase,
 )
 from availability.infrastructure.dsl.scenario_parser import parse_scenario

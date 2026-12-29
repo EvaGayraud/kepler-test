@@ -1,6 +1,6 @@
 from abc import ABC, abstractmethod
 
-from availability.domain.use_cases.reconstruct_availability.model import SlotValues
+from availability.domain.availability.use_cases.reconstruct_availability.model import SlotValues
 
 
 class CapacityRepository(ABC):

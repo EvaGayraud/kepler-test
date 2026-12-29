@@ -1,6 +1,9 @@
 import pytest
 
-from availability.domain.use_cases.reconstruct_availability.model import OutageMessage, ReconstructAvailabilityRequest
+from availability.domain.availability.use_cases.reconstruct_availability.model import (
+    OutageMessage,
+    ReconstructAvailabilityRequest,
+)
 from availability.infrastructure.dsl.exceptions import InvalidScenarioException
 from availability.infrastructure.dsl.scenario import AvailabilityExpectation
 from availability.infrastructure.dsl.scenario_parser import parse_scenario

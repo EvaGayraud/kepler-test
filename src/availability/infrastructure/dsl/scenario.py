@@ -1,6 +1,6 @@
 from pydantic import BaseModel, ConfigDict
 
-from availability.domain.use_cases.reconstruct_availability.model import (
+from availability.domain.availability.use_cases.reconstruct_availability.model import (
     OutageMessage,
     ReconstructAvailabilityRequest,
     SlotValues,

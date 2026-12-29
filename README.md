@@ -34,7 +34,7 @@ uv run ruff check && uv run ruff format --check && uv run mypy && uv run lint-im
 
 ```
 src/availability/
-├── domain/use_cases/reconstruct_availability/
+├── domain/availability/use_cases/reconstruct_availability/
 │   ├── reconstruct_availability_use_case.py   the reconstruction rules
 │   ├── model.py                               request, response, outage message, slot values
 │   ├── exceptions.py
@@ -44,7 +44,7 @@ src/availability/
     └── persistence/in_memory/                 adapters of the two ports
 ```
 
-The code is organised around the use case. Its folder holds everything it needs: rules, model, exceptions and ports.
+The domain is split into business modules, here only `availability`, and each module into use cases. A use case folder holds everything it needs: rules, model, exceptions and ports.
 There are no entities or aggregates, because nothing here has a lifecycle to protect: the input is immutable and the
 output is computed. There is no application layer either, because it would only forward calls.
 
@@ -55,7 +55,7 @@ runs the use case once per `ava` line and compares the results.
 | --- | --- |
 | A real source (EDF, a database) | a new adapter of the ports |
 | MW values instead of digits | nothing in the domain, values are plain integers |
-| A new business question | a new folder in `domain/use_cases/`, with its own model |
+| A new business question | a new folder in `domain/<module>/use_cases/`, with its own model |
 
 ## Algorithm
 

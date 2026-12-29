@@ -3,20 +3,22 @@ from unittest.mock import Mock
 
 import pytest
 
-from availability.domain.use_cases.reconstruct_availability.exceptions import (
+from availability.domain.availability.use_cases.reconstruct_availability.exceptions import (
     SlotCountMismatchException,
     UnknownUnitCapacityException,
 )
-from availability.domain.use_cases.reconstruct_availability.model import (
+from availability.domain.availability.use_cases.reconstruct_availability.model import (
     OutageMessage,
     ReconstructAvailabilityRequest,
     SlotValues,
 )
-from availability.domain.use_cases.reconstruct_availability.reconstruct_availability_use_case import (
+from availability.domain.availability.use_cases.reconstruct_availability.reconstruct_availability_use_case import (
     ReconstructAvailabilityUseCase,
 )
-from availability.domain.use_cases.reconstruct_availability.services.capacity_repository import CapacityRepository
-from availability.domain.use_cases.reconstruct_availability.services.outage_message_repository import (
+from availability.domain.availability.use_cases.reconstruct_availability.services.capacity_repository import (
+    CapacityRepository,
+)
+from availability.domain.availability.use_cases.reconstruct_availability.services.outage_message_repository import (
     OutageMessageRepository,
 )
 
