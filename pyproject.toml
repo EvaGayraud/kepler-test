@@ -26,9 +26,6 @@ line-length = 120
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B", "SIM", "RUF"]
 
-[tool.ruff.lint.pycodestyle]
-max-line-length = 125
-
 [tool.mypy]
 strict = true
 plugins = ["pydantic.mypy"]

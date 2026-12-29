@@ -1,10 +1,10 @@
 import re
 
 from availability.domain.availability.use_cases.reconstruct_availability.model.outage_message import OutageMessage
-from availability.domain.availability.use_cases.reconstruct_availability.model.reconstruct_availability_request import (
+from availability.domain.availability.use_cases.reconstruct_availability.model.slot_values import SlotValues
+from availability.domain.availability.use_cases.reconstruct_availability.reconstruct_availability_request import (
     ReconstructAvailabilityRequest,
 )
-from availability.domain.availability.use_cases.reconstruct_availability.model.slot_values import SlotValues
 from availability.infrastructure.dsl.exceptions import InvalidScenarioException
 from availability.infrastructure.dsl.scenario import AvailabilityExpectation, Scenario
 from availability.infrastructure.dsl.slot_values_codec import decode_slot_values
