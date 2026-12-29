@@ -56,9 +56,8 @@ src/availability/
 │   ├── dsl/                                   parsers (one per line kind), codec, scenario evaluator
 │   └── persistence/in_memory/                 repositories, criteria and specifications
 └── setup/
-    ├── evaluate.py                            public entry point
-    ├── scenario_command.py                    command line, run by `python -m availability`
-    └── ioc/                                   dishka container and providers
+    ├── evaluate.py                            public entry point, builds the objects
+    └── scenario_command.py                    command line, run by `python -m availability`
 ```
 
 The domain is split into business modules, here only `availability`, and each module into use cases. A use case folder
@@ -66,18 +65,18 @@ holds everything it needs: rules, model, exceptions and ports. There are no enti
 has a lifecycle to protect: the input is immutable and the output is computed. There is no application layer either,
 because it would only forward calls.
 
-Classes depend on ports, and only `setup/` knows which implementation is behind each one. `evaluate` parses the scenario,
-then opens a container scope for it: the repositories live as long as the scenario they serve. It is the only
-function, because the exercise asks for that contract; the script calls it too. `import-linter` checks that the domain and the infrastructure
-import neither `setup/` nor dishka.
+Classes depend on ports, and only `evaluate` knows which implementation is behind each one. It builds the objects by hand,
+in one place: with a single entry point, a dependency injection framework would add more than it removes. It is the only
+function, because the exercise asks for that contract; the script calls it too. `import-linter` checks that the domain
+and the infrastructure never import `setup/`.
 
 | To add… | Change… |
 | --- | --- |
-| A real source (EDF, a database) | a new adapter of the repository ports, bound in the providers |
-| Another overlap or version rule | a new class in `rules/`, bound in the providers |
-| A new kind of DSL line | a new line parser, added in `DslProvider` |
+| A real source (EDF, a database) | a new adapter of the repository ports, passed in `evaluate` |
+| Another overlap or version rule | a new class in `rules/`, passed in `evaluate` |
+| A new kind of DSL line | a new line parser, added in `evaluate` |
 | A new message filter | a field in the filter and the criteria, and one specification |
-| MW values instead of digits | another `SlotValuesCoding`, nothing in the domain |
+| MW values instead of digits | another `SlotValuesCoding` and the slot pattern of the line parsers, nothing in the domain |
 | A new business question | a new folder in `domain/<module>/use_cases/`, with its own model |
 
 ## Algorithm
