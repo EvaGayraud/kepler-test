@@ -4,7 +4,10 @@ version = "0.1.0"
 description = "Rebuild power unit availability time series from outage messages"
 readme = "README.md"
 requires-python = ">=3.12"
-dependencies = ["pydantic>=2.7"]
+dependencies = [
+    "dishka>=1.10",
+    "pydantic>=2.7",
+]
 
 [dependency-groups]
 dev = ["import-linter>=2.0", "mypy>=1.10", "pytest>=8.0", "ruff>=0.6"]
@@ -34,12 +37,19 @@ files = ["src", "tests"]
 
 [tool.importlinter]
 root_package = "availability"
+include_external_packages = true
 
 [[tool.importlinter.contracts]]
-name = "Domain cannot call infrastructure"
+name = "Domain cannot call infrastructure, setup or dishka"
 type = "forbidden"
 source_modules = ["availability.domain"]
-forbidden_modules = ["availability.infrastructure"]
+forbidden_modules = ["availability.infrastructure", "availability.setup", "dishka"]
+
+[[tool.importlinter.contracts]]
+name = "Infrastructure cannot call setup or dishka"
+type = "forbidden"
+source_modules = ["availability.infrastructure"]
+forbidden_modules = ["availability.setup", "dishka"]
 
 [[tool.importlinter.contracts]]
 name = "Domain modules are independent"

@@ -1,3 +1,3 @@
-from availability.infrastructure.dsl.evaluate import evaluate
+from availability.setup.evaluate import evaluate
 
 __all__ = ["evaluate"]

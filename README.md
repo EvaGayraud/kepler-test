@@ -16,6 +16,15 @@ ava t0: edf, prod_a       | 8-
 `evaluate` returns one readable failure for each `ava` line that does not match, for example
 `line 4: ava t0: edf, prod_a: expected 9-, got 8-`. A malformed or incoherent scenario raises an exception instead.
 
+## Run a scenario
+
+```bash
+uv run python -m availability examples/version_update.txt
+```
+
+Each file holds one scenario, and several files can be given. The exit code is 0 when every `ava` line matches, 1 when
+at least one does not, and 2 when a scenario is invalid.
+
 ## Run the tests
 
 Requires [uv](https://docs.astral.sh/uv/) and Python 3.12 or later.
@@ -35,30 +44,40 @@ uv run ruff check && uv run ruff format --check && uv run mypy && uv run lint-im
 ```
 src/availability/
 ├── domain/availability/use_cases/reconstruct_availability/
-│   ├── reconstruct_availability_use_case.py   the reconstruction rules
+│   ├── reconstruct_availability_use_case.py   runs the steps, delegates the rules
 │   ├── reconstruct_availability_request.py    the as-of query
 │   ├── reconstruct_availability_response.py   the availability by slot
 │   ├── model/                                 outage message, slot values
 │   ├── filters/                               what the use case asks the message repository for
+│   ├── rules/                                 one class per reconstruction rule
 │   ├── exceptions.py
-│   └── services/                              ports: the use case, capacities, outage messages
-└── infrastructure/
-    ├── dsl/                                   parser, slot codec, evaluate()
-    └── persistence/in_memory/                 adapters of the two repository ports, criteria and specifications
+│   └── services/                              ports: the use case, the rules, the repositories
+├── infrastructure/
+│   ├── dsl/                                   parsers (one per line kind), codec, scenario evaluator
+│   └── persistence/in_memory/                 repositories, criteria and specifications
+└── setup/
+    ├── evaluate.py                            public entry point
+    ├── scenario_command.py                    command line, run by `python -m availability`
+    └── ioc/                                   dishka container and providers
 ```
 
-The domain is split into business modules, here only `availability`, and each module into use cases. A use case folder holds everything it needs: rules, model, exceptions and ports.
-There are no entities or aggregates, because nothing here has a lifecycle to protect: the input is immutable and the
-output is computed. There is no application layer either, because it would only forward calls.
+The domain is split into business modules, here only `availability`, and each module into use cases. A use case folder
+holds everything it needs: rules, model, exceptions and ports. There are no entities or aggregates, because nothing here
+has a lifecycle to protect: the input is immutable and the output is computed. There is no application layer either,
+because it would only forward calls.
 
-The domain does not know the DSL. `evaluate` is an entry point like an HTTP route or a CLI would be: it parses the text,
-runs the use case once per `ava` line and compares the results.
+Classes depend on ports, and only `setup/` knows which implementation is behind each one. `evaluate` parses the scenario,
+then opens a container scope for it: the repositories live as long as the scenario they serve. It is the only
+function, because the exercise asks for that contract; the script calls it too. `import-linter` checks that the domain and the infrastructure
+import neither `setup/` nor dishka.
 
 | To add… | Change… |
 | --- | --- |
-| A real source (EDF, a database) | a new adapter of the ports |
+| A real source (EDF, a database) | a new adapter of the repository ports, bound in the providers |
+| Another overlap or version rule | a new class in `rules/`, bound in the providers |
+| A new kind of DSL line | a new line parser, added in `DslProvider` |
 | A new message filter | a field in the filter and the criteria, and one specification |
-| MW values instead of digits | nothing in the domain, values are plain integers |
+| MW values instead of digits | another `SlotValuesCoding`, nothing in the domain |
 | A new business question | a new folder in `domain/<module>/use_cases/`, with its own model |
 
 ## Algorithm

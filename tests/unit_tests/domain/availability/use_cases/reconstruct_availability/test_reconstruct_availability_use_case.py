@@ -18,6 +18,15 @@ from availability.domain.availability.use_cases.reconstruct_availability.reconst
 from availability.domain.availability.use_cases.reconstruct_availability.reconstruct_availability_use_case import (
     ReconstructAvailabilityUseCase,
 )
+from availability.domain.availability.use_cases.reconstruct_availability.rules.latest_publication_unavailability_resolver import (
+    LatestPublicationUnavailabilityResolver,
+)
+from availability.domain.availability.use_cases.reconstruct_availability.rules.latest_version_message_selector import (
+    LatestVersionMessageSelector,
+)
+from availability.domain.availability.use_cases.reconstruct_availability.rules.slot_count_validator import (
+    SlotCountValidator,
+)
 from availability.domain.availability.use_cases.reconstruct_availability.services.capacity_repository import (
     CapacityRepository,
 )
@@ -45,7 +54,11 @@ def reconstruct(capacity_by_slot: SlotValues | None, messages: list[OutageMessag
     outage_message_repository = Mock(spec=OutageMessageRepository)
     outage_message_repository.list.return_value = messages
     sut = ReconstructAvailabilityUseCase(
-        capacity_repository=capacity_repository, outage_message_repository=outage_message_repository
+        capacity_repository=capacity_repository,
+        outage_message_repository=outage_message_repository,
+        active_message_selector=LatestVersionMessageSelector(),
+        slot_count_validator=SlotCountValidator(),
+        unavailability_resolver=LatestPublicationUnavailabilityResolver(),
     )
 
     availability_by_slot = sut.execute(REQUEST).availability_by_slot

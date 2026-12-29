@@ -1,0 +1,6 @@
+cap: prod_a               | 99999999
+umm t1: edf, foo#1+prod_a | --1234--
+ava t1: edf, prod_a       | 99876599
+
+umm t2: edf, foo#2+prod_a | ----55--
+ava t2: edf, prod_a       | 99994499
