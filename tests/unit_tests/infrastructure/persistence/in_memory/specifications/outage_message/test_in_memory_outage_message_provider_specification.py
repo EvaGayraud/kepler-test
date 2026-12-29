@@ -2,7 +2,7 @@ import pytest
 
 from availability.domain.availability.use_cases.reconstruct_availability.model.outage_message import OutageMessage
 from availability.infrastructure.persistence.in_memory.criteria.outage_message_criteria import OutageMessageCriteria
-from availability.infrastructure.persistence.in_memory.specifications.outage_message import (
+from availability.infrastructure.persistence.in_memory.specifications.outage_message.in_memory_outage_message_provider_specification import (
     InMemoryOutageMessageProviderSpecification,
 )
 
