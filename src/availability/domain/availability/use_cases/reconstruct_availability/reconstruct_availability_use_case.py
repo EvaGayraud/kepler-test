@@ -2,6 +2,9 @@ from availability.domain.availability.use_cases.reconstruct_availability.excepti
     SlotCountMismatchException,
     UnknownUnitCapacityException,
 )
+from availability.domain.availability.use_cases.reconstruct_availability.filters.list_outage_message_filter import (
+    ListOutageMessageFilter,
+)
 from availability.domain.availability.use_cases.reconstruct_availability.model.outage_message import OutageMessage
 from availability.domain.availability.use_cases.reconstruct_availability.model.slot_values import SlotValues
 from availability.domain.availability.use_cases.reconstruct_availability.reconstruct_availability_request import (
@@ -29,7 +32,9 @@ class ReconstructAvailabilityUseCase:
 
     def execute(self, request: ReconstructAvailabilityRequest) -> ReconstructAvailabilityResponse:
         capacity_by_slot = self._retrieve_capacity(request.unit)
-        messages = self._outage_message_repository.list_published_until(request.provider, request.unit, request.as_of)
+        messages = self._outage_message_repository.list(
+            ListOutageMessageFilter(provider=request.provider, unit=request.unit, published_until=request.as_of)
+        )
         active_messages = self._keep_latest_versions(messages)
         self._check_slot_counts(active_messages, expected=len(capacity_by_slot))
 

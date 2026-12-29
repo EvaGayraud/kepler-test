@@ -7,6 +7,12 @@ from availability.infrastructure.persistence.in_memory.in_memory_capacity_reposi
 from availability.infrastructure.persistence.in_memory.in_memory_outage_message_repository import (
     InMemoryOutageMessageRepository,
 )
+from availability.infrastructure.persistence.in_memory.specifications.outage_message import (
+    InMemoryOutageMessageProviderSpecification,
+    InMemoryOutageMessagePublishedUntilSpecification,
+    InMemoryOutageMessageSpecificationComposite,
+    InMemoryOutageMessageUnitSpecification,
+)
 
 
 def evaluate(scenario: str) -> list[str]:
@@ -14,7 +20,16 @@ def evaluate(scenario: str) -> list[str]:
     parsed = parse_scenario(scenario)
     use_case = ReconstructAvailabilityUseCase(
         capacity_repository=InMemoryCapacityRepository(parsed.capacities),
-        outage_message_repository=InMemoryOutageMessageRepository(parsed.messages),
+        outage_message_repository=InMemoryOutageMessageRepository(
+            messages=parsed.messages,
+            specification_composition=InMemoryOutageMessageSpecificationComposite(
+                [
+                    InMemoryOutageMessageProviderSpecification(),
+                    InMemoryOutageMessageUnitSpecification(),
+                    InMemoryOutageMessagePublishedUntilSpecification(),
+                ]
+            ),
+        ),
     )
 
     failures: list[str] = []

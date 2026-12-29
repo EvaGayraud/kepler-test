@@ -39,11 +39,12 @@ src/availability/
 │   ├── reconstruct_availability_request.py    the as-of query
 │   ├── reconstruct_availability_response.py   the availability by slot
 │   ├── model/                                 outage message, slot values
+│   ├── filters/                               what the use case asks the message repository for
 │   ├── exceptions.py
 │   └── services/                              ports: capacities, outage messages
 └── infrastructure/
     ├── dsl/                                   parser, slot codec, evaluate()
-    └── persistence/in_memory/                 adapters of the two ports
+    └── persistence/in_memory/                 adapters of the two ports, criteria and specifications
 ```
 
 The domain is split into business modules, here only `availability`, and each module into use cases. A use case folder holds everything it needs: rules, model, exceptions and ports.
@@ -56,6 +57,7 @@ runs the use case once per `ava` line and compares the results.
 | To add… | Change… |
 | --- | --- |
 | A real source (EDF, a database) | a new adapter of the ports |
+| A new message filter | a field in the filter and the criteria, and one specification |
 | MW values instead of digits | nothing in the domain, values are plain integers |
 | A new business question | a new folder in `domain/<module>/use_cases/`, with its own model |
 
@@ -73,9 +75,12 @@ For one query:
 
 With `S` slots, `M` messages in the scenario, `m` messages for the queried provider and unit, and `Q` queries:
 
-- parsing and indexing: `O(M × S)` time and memory;
-- one query: `O(m × S)` time, `O(m + S)` additional memory;
-- all queries: `O(Q × m × S)`.
+- parsing: `O(M × S)` time and memory;
+- one query: `O(M + m × S)` time, `O(m + S)` additional memory;
+- all queries: `O(Q × (M + m × S))`.
+
+The `M` term comes from the in-memory repository, which checks every message against the specifications. A database
+adapter would turn the same criteria into an indexed query.
 
 Each query is computed from scratch. This keeps the code stateless and independent of input order. With many queries on
 the same unit, sorting them by time and applying messages incrementally would avoid the repeated work, at the cost of

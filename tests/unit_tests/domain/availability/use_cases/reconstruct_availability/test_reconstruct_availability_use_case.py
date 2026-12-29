@@ -7,6 +7,9 @@ from availability.domain.availability.use_cases.reconstruct_availability.excepti
     SlotCountMismatchException,
     UnknownUnitCapacityException,
 )
+from availability.domain.availability.use_cases.reconstruct_availability.filters.list_outage_message_filter import (
+    ListOutageMessageFilter,
+)
 from availability.domain.availability.use_cases.reconstruct_availability.model.outage_message import OutageMessage
 from availability.domain.availability.use_cases.reconstruct_availability.model.slot_values import SlotValues
 from availability.domain.availability.use_cases.reconstruct_availability.reconstruct_availability_request import (
@@ -40,7 +43,7 @@ def reconstruct(capacity_by_slot: SlotValues | None, messages: list[OutageMessag
     capacity_repository = Mock(spec=CapacityRepository)
     capacity_repository.retrieve.return_value = capacity_by_slot
     outage_message_repository = Mock(spec=OutageMessageRepository)
-    outage_message_repository.list_published_until.return_value = messages
+    outage_message_repository.list.return_value = messages
     sut = ReconstructAvailabilityUseCase(
         capacity_repository=capacity_repository, outage_message_repository=outage_message_repository
     )
@@ -48,7 +51,9 @@ def reconstruct(capacity_by_slot: SlotValues | None, messages: list[OutageMessag
     availability_by_slot = sut.execute(REQUEST).availability_by_slot
 
     capacity_repository.retrieve.assert_called_once_with("prod_a")
-    outage_message_repository.list_published_until.assert_called_once_with("edf", "prod_a", 9)
+    outage_message_repository.list.assert_called_once_with(
+        ListOutageMessageFilter(provider="edf", unit="prod_a", published_until=9)
+    )
     return availability_by_slot
 
 

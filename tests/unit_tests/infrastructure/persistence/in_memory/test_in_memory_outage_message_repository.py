@@ -1,28 +1,32 @@
+from unittest.mock import Mock
+
+from availability.domain.availability.use_cases.reconstruct_availability.filters.list_outage_message_filter import (
+    ListOutageMessageFilter,
+)
 from availability.domain.availability.use_cases.reconstruct_availability.model.outage_message import OutageMessage
+from availability.infrastructure.persistence.in_memory.criteria.outage_message_criteria import OutageMessageCriteria
 from availability.infrastructure.persistence.in_memory.in_memory_outage_message_repository import (
     InMemoryOutageMessageRepository,
 )
+from availability.infrastructure.persistence.in_memory.specifications.outage_message.services.outage_message_specification_composition import (
+    OutageMessageSpecificationComposition,
+)
 
 
-def message(provider: str, unit: str, published_at: int) -> OutageMessage:
-    return OutageMessage(
-        provider=provider,
-        unit=unit,
-        message_id="foo",
-        version=1,
-        published_at=published_at,
-        unavailable_by_slot=(1,),
+def test_that_in_memory_outage_message_repository_list_with_filter_successful() -> None:
+    kept, rejected = (
+        OutageMessage(
+            provider="edf", unit="prod_a", message_id=name, version=1, published_at=1, unavailable_by_slot=(1,)
+        )
+        for name in ("foo", "bar")
     )
+    specification_composition = Mock(spec=OutageMessageSpecificationComposition)
+    specification_composition.build_filter.return_value = lambda message: message.message_id == "foo"
+    sut = InMemoryOutageMessageRepository([kept, rejected], specification_composition)
 
+    messages = sut.list(ListOutageMessageFilter(provider="edf", unit="prod_a", published_until=2))
 
-def test_that_in_memory_outage_message_repository_list_published_until_with_mixed_messages_successful() -> None:
-    before, at_limit = message("edf", "prod_a", 1), message("edf", "prod_a", 2)
-    sut = InMemoryOutageMessageRepository(
-        [before, at_limit, message("edf", "prod_a", 3), message("rte", "prod_a", 1), message("edf", "prod_b", 1)]
+    assert messages == [kept]
+    specification_composition.build_filter.assert_called_once_with(
+        OutageMessageCriteria(provider="edf", unit="prod_a", published_until=2)
     )
-
-    assert sut.list_published_until("edf", "prod_a", as_of=2) == [before, at_limit]
-
-
-def test_that_in_memory_outage_message_repository_list_published_until_without_message_successful() -> None:
-    assert InMemoryOutageMessageRepository([]).list_published_until("edf", "prod_a", as_of=2) == []

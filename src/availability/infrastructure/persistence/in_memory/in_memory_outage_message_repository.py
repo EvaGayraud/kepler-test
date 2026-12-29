@@ -1,17 +1,32 @@
-from collections import defaultdict
 from collections.abc import Iterable
 
+from availability.domain.availability.use_cases.reconstruct_availability.filters.list_outage_message_filter import (
+    ListOutageMessageFilter,
+)
 from availability.domain.availability.use_cases.reconstruct_availability.model.outage_message import OutageMessage
 from availability.domain.availability.use_cases.reconstruct_availability.services.outage_message_repository import (
     OutageMessageRepository,
 )
+from availability.infrastructure.persistence.in_memory.criteria.outage_message_criteria import OutageMessageCriteria
+from availability.infrastructure.persistence.in_memory.specifications.outage_message.services.outage_message_specification_composition import (
+    OutageMessageSpecificationComposition,
+)
 
 
 class InMemoryOutageMessageRepository(OutageMessageRepository):
-    def __init__(self, messages: Iterable[OutageMessage]) -> None:
-        self._messages: defaultdict[tuple[str, str], list[OutageMessage]] = defaultdict(list)
-        for message in messages:
-            self._messages[message.provider, message.unit].append(message)
+    def __init__(
+        self,
+        messages: Iterable[OutageMessage],
+        specification_composition: OutageMessageSpecificationComposition,
+    ) -> None:
+        self._messages = tuple(messages)
+        self._specification_composition = specification_composition
 
-    def list_published_until(self, provider: str, unit: str, as_of: int) -> list[OutageMessage]:
-        return [message for message in self._messages.get((provider, unit), []) if message.published_at <= as_of]
+    def list(self, message_filter: ListOutageMessageFilter) -> list[OutageMessage]:
+        criteria = OutageMessageCriteria(
+            provider=message_filter.provider,
+            unit=message_filter.unit,
+            published_until=message_filter.published_until,
+        )
+        matches = self._specification_composition.build_filter(criteria)
+        return [message for message in self._messages if matches(message)]

@@ -1,0 +1,9 @@
+from pydantic import BaseModel, ConfigDict
+
+
+class OutageMessageCriteria(BaseModel):
+    model_config = ConfigDict(frozen=True)
+
+    provider: str | None = None
+    unit: str | None = None
+    published_until: int | None = None

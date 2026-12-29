@@ -1,0 +1,38 @@
+import pytest
+
+from availability.domain.availability.use_cases.reconstruct_availability.model.outage_message import OutageMessage
+from availability.infrastructure.persistence.in_memory.criteria.outage_message_criteria import OutageMessageCriteria
+from availability.infrastructure.persistence.in_memory.specifications.outage_message import (
+    InMemoryOutageMessageProviderSpecification,
+    InMemoryOutageMessagePublishedUntilSpecification,
+    InMemoryOutageMessageSpecificationComposite,
+    InMemoryOutageMessageUnitSpecification,
+)
+
+MESSAGE = OutageMessage(
+    provider="edf", unit="prod_a", message_id="foo", version=1, published_at=2, unavailable_by_slot=(1,)
+)
+
+
+@pytest.mark.parametrize(
+    ("criteria", "expected"),
+    [
+        pytest.param(OutageMessageCriteria(), True, id="empty_criteria"),
+        pytest.param(OutageMessageCriteria(provider="edf", unit="prod_a", published_until=2), True, id="all_match"),
+        pytest.param(OutageMessageCriteria(provider="rte", unit="prod_a", published_until=2), False, id="provider"),
+        pytest.param(OutageMessageCriteria(provider="edf", unit="prod_b", published_until=2), False, id="unit"),
+        pytest.param(OutageMessageCriteria(provider="edf", unit="prod_a", published_until=1), False, id="published"),
+    ],
+)
+def test_that_in_memory_outage_message_specification_composite_build_filter_with_criteria_successful(
+    criteria: OutageMessageCriteria, expected: bool
+) -> None:
+    sut = InMemoryOutageMessageSpecificationComposite(
+        [
+            InMemoryOutageMessageProviderSpecification(),
+            InMemoryOutageMessageUnitSpecification(),
+            InMemoryOutageMessagePublishedUntilSpecification(),
+        ]
+    )
+
+    assert sut.build_filter(criteria)(MESSAGE) is expected
