@@ -18,22 +18,16 @@ ava t0: edf, prod_a       | 8-
 
 ## Run a scenario
 
-Save a scenario in a text file, for example `scenario.txt`:
-
-```
+```bash
+uv run python -m availability "
 cap: prod_a               | 9-
 umm t0: edf, foo#1+prod_a | 11
 ava t0: edf, prod_a       | 8-
+"
 ```
 
-Then run:
-
-```bash
-uv run python -m availability scenario.txt
-```
-
-Each file holds one scenario, and several files can be given. The exit code is 0 when every `ava` line matches, 1 when
-at least one does not, and 2 when a scenario is invalid.
+It prints `OK`, or one line for each `ava` line that does not match. The exit code is 0 when every `ava` line matches,
+1 when at least one does not, and 2 when the scenario is invalid.
 
 ## Run the tests
 
