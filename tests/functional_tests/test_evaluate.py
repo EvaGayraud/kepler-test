@@ -46,7 +46,7 @@ ADDITIONAL_CASES = {
         umm t1: edf, bar#1+prod_a | 42-
         ava t1: edf, prod_a       | 549
         """,
-    "as_of_query_ignores_later_messages": """
+    "query_ignores_later_messages": """
         cap: prod_a               | 99
         umm t2: edf, foo#2+prod_a | 5-
         umm t1: edf, foo#1+prod_a | -1

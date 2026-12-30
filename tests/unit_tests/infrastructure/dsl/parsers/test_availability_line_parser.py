@@ -29,7 +29,7 @@ def test_that_availability_line_parser_parse_with_valid_line_successful(sut: Ava
     assert builder.build().expectations == (
         AvailabilityExpectation(
             line_number=1,
-            request=ReconstructAvailabilityRequest(provider="edf", unit="prod_a", as_of=13),
+            request=ReconstructAvailabilityRequest(provider="edf", unit="prod_a", known_at=13),
             expected_by_slot=(8, None),
         ),
     )

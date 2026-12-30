@@ -26,7 +26,7 @@ class InMemoryOutageMessageRepository(OutageMessageRepository):
         criteria = OutageMessageCriteria(
             provider=message_filter.provider,
             unit=message_filter.unit,
-            published_until=message_filter.published_until,
+            max_published_at=message_filter.max_published_at,
         )
         matches = self._specification_composition.build_filter(criteria)
         return [message for message in self._messages if matches(message)]

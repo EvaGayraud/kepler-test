@@ -5,9 +5,9 @@ from availability.infrastructure.persistence.in_memory.specifications.outage_mes
 )
 
 
-class InMemoryOutageMessagePublishedUntilSpecification(OutageMessageSpecification):
+class InMemoryOutageMessageMaxPublishedAtSpecification(OutageMessageSpecification):
     def is_supported_by(self, criteria: OutageMessageCriteria) -> bool:
-        return criteria.published_until is not None
+        return criteria.max_published_at is not None
 
     def is_satisfied_by(self, message: OutageMessage, criteria: OutageMessageCriteria) -> bool:
-        return criteria.published_until is not None and message.published_at <= criteria.published_until
+        return criteria.max_published_at is not None and message.published_at <= criteria.max_published_at

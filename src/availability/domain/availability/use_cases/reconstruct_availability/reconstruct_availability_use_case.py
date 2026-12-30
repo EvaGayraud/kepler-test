@@ -47,7 +47,7 @@ class ReconstructAvailabilityUseCase(ReconstructingAvailabilityUseCase):
     def execute(self, request: ReconstructAvailabilityRequest) -> ReconstructAvailabilityResponse:
         unit_capacity = self._retrieve_capacity(request.unit)
         messages = self._outage_message_repository.list(
-            ListOutageMessageFilter(provider=request.provider, unit=request.unit, published_until=request.as_of)
+            ListOutageMessageFilter(provider=request.provider, unit=request.unit, max_published_at=request.known_at)
         )
         active_messages = self._active_message_selector.select(messages)
         self._slot_count_validator.validate(unit_capacity, active_messages)

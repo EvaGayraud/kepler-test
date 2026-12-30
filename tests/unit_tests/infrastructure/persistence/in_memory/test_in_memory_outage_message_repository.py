@@ -24,9 +24,9 @@ def test_that_in_memory_outage_message_repository_list_with_filter_successful() 
     specification_composition.build_filter.return_value = lambda message: message.message_id == "foo"
     sut = InMemoryOutageMessageRepository([kept, rejected], specification_composition)
 
-    messages = sut.list(ListOutageMessageFilter(provider="edf", unit="prod_a", published_until=2))
+    messages = sut.list(ListOutageMessageFilter(provider="edf", unit="prod_a", max_published_at=2))
 
     assert messages == [kept]
     specification_composition.build_filter.assert_called_once_with(
-        OutageMessageCriteria(provider="edf", unit="prod_a", published_until=2)
+        OutageMessageCriteria(provider="edf", unit="prod_a", max_published_at=2)
     )

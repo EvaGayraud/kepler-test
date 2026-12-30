@@ -35,7 +35,7 @@ from availability.domain.availability.use_cases.reconstruct_availability.service
     OutageMessageRepository,
 )
 
-REQUEST = ReconstructAvailabilityRequest(provider="edf", unit="prod_a", as_of=9)
+REQUEST = ReconstructAvailabilityRequest(provider="edf", unit="prod_a", known_at=9)
 
 
 def outage(message_id: str, version: int, published_at: int, unavailable_by_slot: SlotValues) -> OutageMessage:
@@ -68,7 +68,7 @@ def reconstruct(capacity_by_slot: SlotValues | None, messages: list[OutageMessag
 
     capacity_repository.retrieve.assert_called_once_with("prod_a")
     outage_message_repository.list.assert_called_once_with(
-        ListOutageMessageFilter(provider="edf", unit="prod_a", published_until=9)
+        ListOutageMessageFilter(provider="edf", unit="prod_a", max_published_at=9)
     )
     return availability_by_slot
 

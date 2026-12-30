@@ -6,4 +6,4 @@ class ListOutageMessageFilter(BaseModel):
 
     provider: str | None = None
     unit: str | None = None
-    published_until: int | None = None
+    max_published_at: int | None = None

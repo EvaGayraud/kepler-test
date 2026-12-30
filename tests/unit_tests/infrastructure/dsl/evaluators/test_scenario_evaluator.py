@@ -19,7 +19,7 @@ from availability.infrastructure.dsl.services.failure_formatting import FailureF
 
 EXPECTATION = AvailabilityExpectation(
     line_number=4,
-    request=ReconstructAvailabilityRequest(provider="edf", unit="prod_a", as_of=2),
+    request=ReconstructAvailabilityRequest(provider="edf", unit="prod_a", known_at=2),
     expected_by_slot=(9, None),
 )
 

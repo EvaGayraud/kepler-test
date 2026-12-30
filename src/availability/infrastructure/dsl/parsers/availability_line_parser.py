@@ -21,7 +21,7 @@ class AvailabilityLineParser(RegexLineParser):
             AvailabilityExpectation(
                 line_number=line.number,
                 request=ReconstructAvailabilityRequest(
-                    provider=match["provider"], unit=match["unit"], as_of=int(match["time"])
+                    provider=match["provider"], unit=match["unit"], known_at=int(match["time"])
                 ),
                 expected_by_slot=self._slot_values_codec.decode(match["slots"]),
             )

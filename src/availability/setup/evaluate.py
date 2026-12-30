@@ -21,11 +21,11 @@ from availability.infrastructure.persistence.in_memory.in_memory_capacity_reposi
 from availability.infrastructure.persistence.in_memory.in_memory_outage_message_repository import (
     InMemoryOutageMessageRepository,
 )
+from availability.infrastructure.persistence.in_memory.specifications.outage_message.in_memory_outage_message_max_published_at_specification import (
+    InMemoryOutageMessageMaxPublishedAtSpecification,
+)
 from availability.infrastructure.persistence.in_memory.specifications.outage_message.in_memory_outage_message_provider_specification import (
     InMemoryOutageMessageProviderSpecification,
-)
-from availability.infrastructure.persistence.in_memory.specifications.outage_message.in_memory_outage_message_published_until_specification import (
-    InMemoryOutageMessagePublishedUntilSpecification,
 )
 from availability.infrastructure.persistence.in_memory.specifications.outage_message.in_memory_outage_message_specification_composite import (
     InMemoryOutageMessageSpecificationComposite,
@@ -51,7 +51,7 @@ def evaluate(scenario: str) -> list[str]:
         [
             InMemoryOutageMessageProviderSpecification(),
             InMemoryOutageMessageUnitSpecification(),
-            InMemoryOutageMessagePublishedUntilSpecification(),
+            InMemoryOutageMessageMaxPublishedAtSpecification(),
         ]
     )
     reconstruct_availability_use_case = ReconstructAvailabilityUseCase(
