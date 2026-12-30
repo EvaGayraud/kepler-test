@@ -1,8 +1,7 @@
 from availability.domain.availability.use_cases.reconstruct_availability.model.slot_values import SlotValues
-from availability.infrastructure.dsl.services.slot_values_coding import SlotValuesCoding
 
 
-class DigitSlotValuesCodec(SlotValuesCoding):
+class DigitSlotValuesCodec:
     _EMPTY_SLOT = "-"
 
     def decode(self, text: str) -> SlotValues:

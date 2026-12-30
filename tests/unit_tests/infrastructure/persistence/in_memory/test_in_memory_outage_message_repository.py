@@ -8,8 +8,8 @@ from availability.infrastructure.persistence.in_memory.criteria.outage_message_c
 from availability.infrastructure.persistence.in_memory.in_memory_outage_message_repository import (
     InMemoryOutageMessageRepository,
 )
-from availability.infrastructure.persistence.in_memory.specifications.outage_message.services.outage_message_specification_composition import (
-    OutageMessageSpecificationComposition,
+from availability.infrastructure.persistence.in_memory.specifications.outage_message.in_memory_outage_message_specification_composite import (
+    InMemoryOutageMessageSpecificationComposite,
 )
 
 
@@ -20,13 +20,13 @@ def test_that_in_memory_outage_message_repository_list_with_filter_successful() 
         )
         for name in ("foo", "bar")
     )
-    specification_composition = Mock(spec=OutageMessageSpecificationComposition)
-    specification_composition.build_filter.return_value = lambda message: message.message_id == "foo"
-    sut = InMemoryOutageMessageRepository([kept, rejected], specification_composition)
+    specification_composite = Mock(spec=InMemoryOutageMessageSpecificationComposite)
+    specification_composite.build_filter.return_value = lambda message: message.message_id == "foo"
+    sut = InMemoryOutageMessageRepository([kept, rejected], specification_composite)
 
     messages = sut.list(ListOutageMessageFilter(provider="edf", unit="prod_a", max_published_at=2))
 
     assert messages == [kept]
-    specification_composition.build_filter.assert_called_once_with(
+    specification_composite.build_filter.assert_called_once_with(
         OutageMessageCriteria(provider="edf", unit="prod_a", max_published_at=2)
     )

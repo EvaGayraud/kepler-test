@@ -12,10 +12,7 @@ from availability.domain.availability.use_cases.reconstruct_availability.rules.s
 )
 from availability.infrastructure.dsl.codecs.digit_slot_values_codec import DigitSlotValuesCodec
 from availability.infrastructure.dsl.formatters.text_failure_formatter import TextFailureFormatter
-from availability.infrastructure.dsl.parsers.availability_line_parser import AvailabilityLineParser
-from availability.infrastructure.dsl.parsers.capacity_line_parser import CapacityLineParser
 from availability.infrastructure.dsl.parsers.dsl_scenario_parser import DslScenarioParser
-from availability.infrastructure.dsl.parsers.outage_message_line_parser import OutageMessageLineParser
 from availability.infrastructure.persistence.in_memory.in_memory_capacity_repository import InMemoryCapacityRepository
 from availability.infrastructure.persistence.in_memory.in_memory_outage_message_repository import (
     InMemoryOutageMessageRepository,
@@ -37,14 +34,7 @@ from availability.infrastructure.persistence.in_memory.specifications.outage_mes
 def evaluate(scenario: str) -> list[str]:
     """Return an empty list if all ava lines match, otherwise human-readable failures."""
     slot_values_codec = DigitSlotValuesCodec()
-    scenario_parser = DslScenarioParser(
-        [
-            CapacityLineParser(slot_values_codec),
-            OutageMessageLineParser(slot_values_codec),
-            AvailabilityLineParser(slot_values_codec),
-        ]
-    )
-    parsed_scenario = scenario_parser.parse(scenario)
+    parsed_scenario = DslScenarioParser(slot_values_codec).parse(scenario)
 
     specification_composite = InMemoryOutageMessageSpecificationComposite(
         [

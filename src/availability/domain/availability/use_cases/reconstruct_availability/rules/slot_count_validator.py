@@ -3,12 +3,9 @@ from collections.abc import Sequence
 from availability.domain.availability.use_cases.reconstruct_availability.exceptions import SlotCountMismatchException
 from availability.domain.availability.use_cases.reconstruct_availability.model.outage_message import OutageMessage
 from availability.domain.availability.use_cases.reconstruct_availability.model.unit_capacity import UnitCapacity
-from availability.domain.availability.use_cases.reconstruct_availability.services.slot_count_validation import (
-    SlotCountValidation,
-)
 
 
-class SlotCountValidator(SlotCountValidation):
+class SlotCountValidator:
     def validate(self, unit_capacity: UnitCapacity, messages: Sequence[OutageMessage]) -> None:
         expected = len(unit_capacity.capacity_by_slot)
         for message in messages:

@@ -1,6 +1,6 @@
 from availability.domain.availability.use_cases.reconstruct_availability.model.outage_message import OutageMessage
 from availability.infrastructure.persistence.in_memory.criteria.outage_message_criteria import OutageMessageCriteria
-from availability.infrastructure.persistence.in_memory.specifications.outage_message.services.outage_message_specification import (
+from availability.infrastructure.persistence.in_memory.specifications.outage_message.outage_message_specification import (
     OutageMessageSpecification,
 )
 

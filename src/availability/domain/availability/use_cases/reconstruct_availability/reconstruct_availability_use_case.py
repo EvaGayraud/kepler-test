@@ -9,8 +9,14 @@ from availability.domain.availability.use_cases.reconstruct_availability.reconst
 from availability.domain.availability.use_cases.reconstruct_availability.reconstruct_availability_response import (
     ReconstructAvailabilityResponse,
 )
-from availability.domain.availability.use_cases.reconstruct_availability.services.active_message_selection import (
-    ActiveMessageSelection,
+from availability.domain.availability.use_cases.reconstruct_availability.rules.latest_publication_unavailability_resolver import (
+    LatestPublicationUnavailabilityResolver,
+)
+from availability.domain.availability.use_cases.reconstruct_availability.rules.latest_version_message_selector import (
+    LatestVersionMessageSelector,
+)
+from availability.domain.availability.use_cases.reconstruct_availability.rules.slot_count_validator import (
+    SlotCountValidator,
 )
 from availability.domain.availability.use_cases.reconstruct_availability.services.capacity_repository import (
     CapacityRepository,
@@ -21,12 +27,6 @@ from availability.domain.availability.use_cases.reconstruct_availability.service
 from availability.domain.availability.use_cases.reconstruct_availability.services.reconstructing_availability_use_case import (
     ReconstructingAvailabilityUseCase,
 )
-from availability.domain.availability.use_cases.reconstruct_availability.services.slot_count_validation import (
-    SlotCountValidation,
-)
-from availability.domain.availability.use_cases.reconstruct_availability.services.unavailability_resolution import (
-    UnavailabilityResolution,
-)
 
 
 class ReconstructAvailabilityUseCase(ReconstructingAvailabilityUseCase):
@@ -34,9 +34,9 @@ class ReconstructAvailabilityUseCase(ReconstructingAvailabilityUseCase):
         self,
         capacity_repository: CapacityRepository,
         outage_message_repository: OutageMessageRepository,
-        active_message_selector: ActiveMessageSelection,
-        slot_count_validator: SlotCountValidation,
-        unavailability_resolver: UnavailabilityResolution,
+        active_message_selector: LatestVersionMessageSelector,
+        slot_count_validator: SlotCountValidator,
+        unavailability_resolver: LatestPublicationUnavailabilityResolver,
     ) -> None:
         self._capacity_repository = capacity_repository
         self._outage_message_repository = outage_message_repository
