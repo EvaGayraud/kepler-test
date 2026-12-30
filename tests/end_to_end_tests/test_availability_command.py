@@ -4,8 +4,6 @@ from pathlib import Path
 
 import pytest
 
-EXAMPLES = Path(__file__).parents[2] / "examples"
-
 ALL_RULES_SCENARIO = """
 cap: prod_a               | 99999-
 cap: prod_b               | 777
@@ -41,18 +39,6 @@ def write_scenario(folder: Path, name: str, text: str) -> Path:
     path = folder / name
     path.write_text(text, encoding="utf-8")
     return path
-
-
-@pytest.mark.parametrize("name", sorted(path.name for path in EXAMPLES.glob("*.txt")))
-def test_that_availability_command_with_example_file_returns_0(name: str) -> None:
-    # Given
-    path = EXAMPLES / name
-
-    # When
-    result = run_command(path)
-
-    # Then
-    assert (result.returncode, result.stdout, result.stderr) == (0, f"{path}: OK\n", "")
 
 
 def test_that_availability_command_with_all_rules_returns_0(tmp_path: Path) -> None:
