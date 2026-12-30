@@ -36,16 +36,16 @@ files = ["src", "tests"]
 root_package = "availability"
 
 [[tool.importlinter.contracts]]
-name = "Domain cannot call infrastructure or setup"
+name = "Domain cannot call infrastructure or jobs"
 type = "forbidden"
 source_modules = ["availability.domain"]
-forbidden_modules = ["availability.infrastructure", "availability.setup"]
+forbidden_modules = ["availability.infrastructure", "availability.jobs"]
 
 [[tool.importlinter.contracts]]
-name = "Infrastructure cannot call setup"
+name = "Infrastructure cannot call jobs"
 type = "forbidden"
 source_modules = ["availability.infrastructure"]
-forbidden_modules = ["availability.setup"]
+forbidden_modules = ["availability.jobs"]
 
 [[tool.importlinter.contracts]]
 name = "Domain modules are independent"

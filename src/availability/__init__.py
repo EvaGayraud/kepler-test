@@ -1,3 +1,1 @@
-from availability.setup.evaluate import evaluate
-
-__all__ = ["evaluate"]
+from availability.jobs.evaluate import evaluate as evaluate

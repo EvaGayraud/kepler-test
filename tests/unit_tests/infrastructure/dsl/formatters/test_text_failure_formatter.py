@@ -2,7 +2,7 @@ from availability.domain.availability.use_cases.reconstruct_availability.reconst
     ReconstructAvailabilityRequest,
 )
 from availability.infrastructure.dsl.codecs.digit_slot_values_codec import DigitSlotValuesCodec
-from availability.infrastructure.dsl.evaluators.text_failure_formatter import TextFailureFormatter
+from availability.infrastructure.dsl.formatters.text_failure_formatter import TextFailureFormatter
 from availability.infrastructure.dsl.model.availability_expectation import AvailabilityExpectation
 
 EXPECTATION = AvailabilityExpectation(

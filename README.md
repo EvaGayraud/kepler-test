@@ -53,10 +53,10 @@ src/availability/
 │   ├── exceptions.py
 │   └── services/                              ports: the use case, the rules, the repositories
 ├── infrastructure/
-│   ├── dsl/                                   parsers (one per line kind), codec, scenario evaluator
+│   ├── dsl/                                   parsers (one per line kind), codec, failure formatter
 │   └── persistence/in_memory/                 repositories, criteria and specifications
-└── setup/
-    ├── evaluate.py                            public entry point, builds the objects
+└── jobs/
+    ├── evaluate.py                            public entry point, builds the objects and compares each `ava` line
     └── scenario_command.py                    command line, run by `python -m availability`
 ```
 
@@ -68,7 +68,7 @@ because it would only forward calls.
 Classes depend on ports, and only `evaluate` knows which implementation is behind each one. It builds the objects by hand,
 in one place: with a single entry point, a dependency injection framework would add more than it removes. It is the only
 function, because the exercise asks for that contract; the script calls it too. `import-linter` checks that the domain
-and the infrastructure never import `setup/`.
+and the infrastructure never import `jobs/`.
 
 | To add… | Change… |
 | --- | --- |

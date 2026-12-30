@@ -8,7 +8,7 @@ from availability.domain.availability.use_cases.reconstruct_availability.excepti
     UnknownUnitCapacityException,
 )
 from availability.infrastructure.dsl.exceptions import InvalidScenarioException
-from availability.setup.evaluate import evaluate
+from availability.jobs.evaluate import evaluate
 
 
 class ScenarioCommand:

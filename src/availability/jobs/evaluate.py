@@ -11,8 +11,7 @@ from availability.domain.availability.use_cases.reconstruct_availability.rules.s
     SlotCountValidator,
 )
 from availability.infrastructure.dsl.codecs.digit_slot_values_codec import DigitSlotValuesCodec
-from availability.infrastructure.dsl.evaluators.scenario_evaluator import ScenarioEvaluator
-from availability.infrastructure.dsl.evaluators.text_failure_formatter import TextFailureFormatter
+from availability.infrastructure.dsl.formatters.text_failure_formatter import TextFailureFormatter
 from availability.infrastructure.dsl.parsers.availability_line_parser import AvailabilityLineParser
 from availability.infrastructure.dsl.parsers.capacity_line_parser import CapacityLineParser
 from availability.infrastructure.dsl.parsers.dsl_scenario_parser import DslScenarioParser
@@ -61,6 +60,11 @@ def evaluate(scenario: str) -> list[str]:
         slot_count_validator=SlotCountValidator(),
         unavailability_resolver=LatestPublicationUnavailabilityResolver(),
     )
-    scenario_evaluator = ScenarioEvaluator(reconstruct_availability_use_case, TextFailureFormatter(slot_values_codec))
+    failure_formatter = TextFailureFormatter(slot_values_codec)
 
-    return scenario_evaluator.evaluate(parsed_scenario)
+    failures: list[str] = []
+    for expectation in parsed_scenario.expectations:
+        response = reconstruct_availability_use_case.execute(expectation.request)
+        if response.availability_by_slot != expectation.expected_by_slot:
+            failures.append(failure_formatter.format(expectation, response.availability_by_slot))
+    return failures

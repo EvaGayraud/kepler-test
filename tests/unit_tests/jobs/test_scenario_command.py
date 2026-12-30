@@ -2,7 +2,7 @@ from pathlib import Path
 
 import pytest
 
-from availability.setup.scenario_command import ScenarioCommand
+from availability.jobs.scenario_command import ScenarioCommand
 
 
 @pytest.mark.parametrize(
