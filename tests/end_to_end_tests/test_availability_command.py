@@ -68,12 +68,13 @@ def test_that_availability_command_with_wrong_expectation_returns_1() -> None:
         ),
     ],
 )
-def test_that_availability_command_with_invalid_scenario_returns_2(scenario: str, message: str) -> None:
+def test_that_availability_command_with_invalid_scenario_returns_1(scenario: str, message: str) -> None:
     # Given
-    expected_error = f"error: {message}\n"
+    expected_ending = f"{message}\n"
 
     # When
     result = run_command(scenario)
 
     # Then
-    assert (result.returncode, result.stdout, result.stderr) == (2, "", expected_error)
+    assert (result.returncode, result.stdout) == (1, "")
+    assert result.stderr.endswith(expected_ending)

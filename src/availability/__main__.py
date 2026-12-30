@@ -1,6 +1,8 @@
 import sys
 
-from availability.jobs.scenario_command import ScenarioCommand
+from availability import evaluate
 
 if __name__ == "__main__":
-    sys.exit(ScenarioCommand().run())
+    failures = evaluate(sys.argv[1])
+    print("\n".join(failures) or "OK")
+    sys.exit(1 if failures else 0)

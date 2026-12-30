@@ -26,8 +26,8 @@ ava t0: edf, prod_a       | 8-
 "
 ```
 
-It prints `OK`, or one line for each `ava` line that does not match. The exit code is 0 when every `ava` line matches,
-1 when at least one does not, and 2 when the scenario is invalid.
+It prints `OK`, or one line for each `ava` line that does not match. The exit code is 0 when every `ava` line matches and 1
+otherwise. An invalid scenario stops with the exception.
 
 ## Run the tests
 
@@ -63,8 +63,7 @@ src/availability/
 │   ├── dsl/                                   parser, codec, failure formatter
 │   └── persistence/in_memory/                 repositories, criteria and specifications
 └── jobs/
-    ├── evaluate.py                            public entry point, builds the objects and compares each `ava` line
-    └── scenario_command.py                    command line, run by `python -m availability`
+    └── evaluate.py                            public entry point, builds the objects and compares each `ava` line
 ```
 
 The domain is split into business modules, here only `availability`, and each module into use cases. A use case folder
