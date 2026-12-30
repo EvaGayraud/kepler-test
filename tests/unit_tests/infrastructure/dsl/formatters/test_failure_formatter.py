@@ -1,18 +1,11 @@
-import pytest
-
 from availability.domain.availability.use_cases.reconstruct_availability.reconstruct_availability_request import (
     ReconstructAvailabilityRequest,
 )
-from availability.infrastructure.dsl.formatters.text_failure_formatter import TextFailureFormatter
+from availability.infrastructure.dsl.formatters.failure_formatter import format_failure
 from availability.infrastructure.dsl.model.availability_expectation import AvailabilityExpectation
 
 
-@pytest.fixture
-def sut() -> TextFailureFormatter:
-    return TextFailureFormatter()
-
-
-def test_that_text_failure_formatter_format_with_expectation_successful(sut: TextFailureFormatter) -> None:
+def test_that_format_failure_with_expectation_successful() -> None:
     # Given
     expectation = AvailabilityExpectation(
         line_number=4,
@@ -21,7 +14,7 @@ def test_that_text_failure_formatter_format_with_expectation_successful(sut: Tex
     )
 
     # When
-    failure = sut.format(expectation, (8, None))
+    failure = format_failure(expectation, (8, None))
 
     # Then
     assert failure == "line 4: ava t2: edf, prod_a: expected 9-, got 8-"

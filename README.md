@@ -95,8 +95,8 @@ For one query:
 
 1. Load the messages of the provider and unit published up to the query time.
 2. For each message ID, keep only the latest version.
-3. For each slot, among the messages with a value, take the highest `(published_at, unavailable)` pair. The later
-   publication wins, and the highest unavailability breaks ties.
+3. For each slot, among the messages with a value, keep those with the latest publication time, then take the highest
+   unavailability.
 4. Return `max(capacity - unavailable, 0)`, or unknown when the capacity is unknown.
 
 ## Complexity
@@ -123,7 +123,8 @@ handling the slots that a new version uncovers.
   unavailable, and wins over an earlier outage.
 - **Cleared slots**: a new version replaces the whole previous one. Slots it leaves empty go back to other active
   messages, or to full capacity.
-- **Same version published twice**: the later publication wins. At the same time, the highest unavailability wins.
+- **Same version published twice**: both stay active, so on each slot the later publication wins, and at the same time the
+  highest unavailability wins.
 - **Scope of a version**: versions are tracked per provider and unit. `foo#2+prod_a` does not replace `foo#1+prod_b`.
 - **Outage above capacity**: availability stops at 0 (public case 2).
 - **As-of**: `ava t2` includes messages published at `t2`. The order of the lines in the scenario has no effect.

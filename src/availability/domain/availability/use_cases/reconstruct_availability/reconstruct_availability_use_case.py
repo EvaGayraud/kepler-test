@@ -57,14 +57,10 @@ class ReconstructAvailabilityUseCase(ReconstructingAvailabilityUseCase):
         return unit_capacity
 
     def _select_latest_versions(self, messages: Sequence[OutageMessage]) -> list[OutageMessage]:
-        latest: dict[str, tuple[int, int]] = {}
+        latest_versions: dict[str, int] = {}
         for message in messages:
-            revision = self._get_revision(message)
-            latest[message.message_id] = max(revision, latest.get(message.message_id, revision))
-        return [message for message in messages if self._get_revision(message) == latest[message.message_id]]
-
-    def _get_revision(self, message: OutageMessage) -> tuple[int, int]:
-        return message.version, message.published_at
+            latest_versions[message.message_id] = max(message.version, latest_versions.get(message.message_id, 0))
+        return [message for message in messages if message.version == latest_versions[message.message_id]]
 
     def _validate_slot_counts(self, unit_capacity: UnitCapacity, messages: Sequence[OutageMessage]) -> None:
         expected = len(unit_capacity.capacity_by_slot)
@@ -77,15 +73,11 @@ class ReconstructAvailabilityUseCase(ReconstructingAvailabilityUseCase):
                 )
 
     def _resolve_unavailability(self, messages: Sequence[OutageMessage], slot: int) -> int:
-        candidates = [
-            (message.published_at, unavailable)
-            for message in messages
-            if (unavailable := message.unavailable_by_slot[slot]) is not None
-        ]
-        if not candidates:
-            return 0
-        _, unavailable = max(candidates)
-        return unavailable
+        outages = [message for message in messages if message.unavailable_by_slot[slot] is not None]
+        latest = max((outage.published_at for outage in outages), default=0)
+        return max(
+            (outage.unavailable_by_slot[slot] or 0 for outage in outages if outage.published_at == latest), default=0
+        )
 
     def _compute_availability(self, capacity: int | None, unavailable: int) -> int | None:
         if capacity is None:

@@ -1,7 +1,7 @@
 from availability.domain.availability.use_cases.reconstruct_availability.reconstruct_availability_use_case import (
     ReconstructAvailabilityUseCase,
 )
-from availability.infrastructure.dsl.formatters.text_failure_formatter import TextFailureFormatter
+from availability.infrastructure.dsl.formatters.failure_formatter import format_failure
 from availability.infrastructure.dsl.parsers.dsl_scenario_parser import DslScenarioParser
 from availability.infrastructure.persistence.in_memory.in_memory_capacity_repository import InMemoryCapacityRepository
 from availability.infrastructure.persistence.in_memory.in_memory_outage_message_repository import (
@@ -36,11 +36,10 @@ def evaluate(scenario: str) -> list[str]:
         capacity_repository=InMemoryCapacityRepository(parsed_scenario.capacities),
         outage_message_repository=InMemoryOutageMessageRepository(parsed_scenario.messages, specification_composite),
     )
-    failure_formatter = TextFailureFormatter()
 
     failures: list[str] = []
     for expectation in parsed_scenario.expectations:
         response = reconstruct_availability_use_case.execute(expectation.request)
         if response.availability_by_slot != expectation.expected_by_slot:
-            failures.append(failure_formatter.format(expectation, response.availability_by_slot))
+            failures.append(format_failure(expectation, response.availability_by_slot))
     return failures
