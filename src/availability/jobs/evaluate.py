@@ -1,15 +1,6 @@
 from availability.domain.availability.use_cases.reconstruct_availability.reconstruct_availability_use_case import (
     ReconstructAvailabilityUseCase,
 )
-from availability.domain.availability.use_cases.reconstruct_availability.rules.latest_publication_unavailability_resolver import (
-    LatestPublicationUnavailabilityResolver,
-)
-from availability.domain.availability.use_cases.reconstruct_availability.rules.latest_version_message_selector import (
-    LatestVersionMessageSelector,
-)
-from availability.domain.availability.use_cases.reconstruct_availability.rules.slot_count_validator import (
-    SlotCountValidator,
-)
 from availability.infrastructure.dsl.codecs.digit_slot_values_codec import DigitSlotValuesCodec
 from availability.infrastructure.dsl.formatters.text_failure_formatter import TextFailureFormatter
 from availability.infrastructure.dsl.parsers.dsl_scenario_parser import DslScenarioParser
@@ -46,9 +37,6 @@ def evaluate(scenario: str) -> list[str]:
     reconstruct_availability_use_case = ReconstructAvailabilityUseCase(
         capacity_repository=InMemoryCapacityRepository(parsed_scenario.capacities),
         outage_message_repository=InMemoryOutageMessageRepository(parsed_scenario.messages, specification_composite),
-        active_message_selector=LatestVersionMessageSelector(),
-        slot_count_validator=SlotCountValidator(),
-        unavailability_resolver=LatestPublicationUnavailabilityResolver(),
     )
     failure_formatter = TextFailureFormatter(slot_values_codec)
 

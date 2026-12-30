@@ -44,12 +44,11 @@ uv run ruff check && uv run ruff format --check && uv run mypy && uv run lint-im
 ```
 src/availability/
 ├── domain/availability/use_cases/reconstruct_availability/
-│   ├── reconstruct_availability_use_case.py   runs the steps, delegates the rules
+│   ├── reconstruct_availability_use_case.py   runs the steps, one private method per rule
 │   ├── reconstruct_availability_request.py    the as-of query
 │   ├── reconstruct_availability_response.py   the availability by slot
 │   ├── model/                                 unit capacity, outage message, slot values
 │   ├── filters/                               what the use case asks the message repository for
-│   ├── rules/                                 one class per reconstruction rule
 │   ├── exceptions.py
 │   └── services/                              ports: the use case, the repositories
 ├── infrastructure/
@@ -61,20 +60,21 @@ src/availability/
 ```
 
 The domain is split into business modules, here only `availability`, and each module into use cases. A use case folder
-holds everything it needs: rules, model, exceptions and ports. There are no entities or aggregates, because nothing here
+holds everything it needs: model, filter, exceptions and ports. There are no entities or aggregates, because nothing here
 has a lifecycle to protect: the input is immutable and the output is computed. There is no application layer either,
 because it would only forward calls.
 
-The use case and the repositories sit behind ports, because that is where the outside world plugs in. The rules, the
-parser and the codec are plain classes: each has one implementation, so an interface would only add a file. `evaluate`
-builds the objects by hand, in one place: with a single entry point, a dependency injection framework would add more
-than it removes. It is the only function, because the exercise asks for that contract; the script calls it too.
-`import-linter` checks that the domain and the infrastructure never import `jobs/`.
+The use case and the repositories sit behind ports, because that is where the outside world plugs in. The use case
+receives nothing but those ports. Its rules are private methods, because they are the use case itself, and tests cover
+them through `execute`. The parser and the codec are plain classes: each has one implementation, so an interface would
+only add a file. `evaluate` builds the objects by hand, in one place: with a single entry point, a dependency injection
+framework would add more than it removes. It is the only function, because the exercise asks for that contract; the
+script calls it too. `import-linter` checks that the domain and the infrastructure never import `jobs/`.
 
 | To add… | Change… |
 | --- | --- |
 | A real source (EDF, a database) | a new adapter of the repository ports, passed in `evaluate` |
-| Another overlap or version rule | the class that holds it in `rules/`, not the use case |
+| Another overlap or version rule | the private method that holds it in the use case |
 | A new kind of DSL line | a pattern and a builder method in `DslScenarioParser` |
 | A new message filter | a field in the filter and the criteria, and one specification |
 | MW values instead of digits | the codec and the slot pattern of the parser, nothing in the domain |
