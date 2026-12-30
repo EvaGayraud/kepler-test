@@ -40,25 +40,33 @@ def outage(message_id: str, version: int, published_at: int, unavailable_by_slot
     )
 
 
-def reconstruct(capacity_by_slot: SlotValues | None, messages: list[OutageMessage]) -> SlotValues:
-    capacity_repository = Mock(spec=CapacityRepository)
-    capacity_repository.retrieve.return_value = (
-        None if capacity_by_slot is None else UnitCapacity(unit="prod_a", capacity_by_slot=capacity_by_slot)
-    )
-    outage_message_repository = Mock(spec=OutageMessageRepository)
-    outage_message_repository.list.return_value = messages
-    sut = ReconstructAvailabilityUseCase(
-        capacity_repository=capacity_repository,
-        outage_message_repository=outage_message_repository,
+def capacity(*capacity_by_slot: int | None) -> UnitCapacity:
+    return UnitCapacity(unit="prod_a", capacity_by_slot=capacity_by_slot)
+
+
+@pytest.fixture
+def sut() -> ReconstructAvailabilityUseCase:
+    return ReconstructAvailabilityUseCase(
+        capacity_repository=Mock(spec=CapacityRepository),
+        outage_message_repository=Mock(spec=OutageMessageRepository),
     )
 
-    availability_by_slot = sut.execute(REQUEST).availability_by_slot
 
-    capacity_repository.retrieve.assert_called_once_with("prod_a")
-    outage_message_repository.list.assert_called_once_with(
+def test_that_reconstruct_availability_use_case_execute_with_request_successful(
+    sut: ReconstructAvailabilityUseCase,
+) -> None:
+    # Given
+    sut._capacity_repository.retrieve.return_value = capacity(9)
+    sut._outage_message_repository.list.return_value = []
+
+    # When
+    sut.execute(REQUEST)
+
+    # Then
+    sut._capacity_repository.retrieve.assert_called_once_with("prod_a")
+    sut._outage_message_repository.list.assert_called_once_with(
         ListOutageMessageFilter(provider="edf", unit="prod_a", max_published_at=9)
     )
-    return availability_by_slot
 
 
 @pytest.mark.parametrize(
@@ -78,9 +86,20 @@ def reconstruct(capacity_by_slot: SlotValues | None, messages: list[OutageMessag
     ],
 )
 def test_that_reconstruct_availability_use_case_execute_with_simple_input_successful(
-    capacity_by_slot: SlotValues, messages: list[OutageMessage], expected: SlotValues
+    sut: ReconstructAvailabilityUseCase,
+    capacity_by_slot: SlotValues,
+    messages: list[OutageMessage],
+    expected: SlotValues,
 ) -> None:
-    assert reconstruct(capacity_by_slot, messages) == expected
+    # Given
+    sut._capacity_repository.retrieve.return_value = capacity(*capacity_by_slot)
+    sut._outage_message_repository.list.return_value = messages
+
+    # When
+    response = sut.execute(REQUEST)
+
+    # Then
+    assert response.availability_by_slot == expected
 
 
 @pytest.mark.parametrize(
@@ -109,17 +128,44 @@ def test_that_reconstruct_availability_use_case_execute_with_simple_input_succes
     ],
 )
 def test_that_reconstruct_availability_use_case_execute_with_competing_messages_in_any_order_successful(
-    messages: list[OutageMessage], expected: SlotValues
+    sut: ReconstructAvailabilityUseCase, messages: list[OutageMessage], expected: SlotValues
 ) -> None:
-    for ordered_messages in permutations(messages):
-        assert reconstruct((9,), list(ordered_messages)) == expected
+    # Given
+    orders = list(permutations(messages))
+    sut._capacity_repository.retrieve.return_value = capacity(9)
+    sut._outage_message_repository.list.side_effect = orders
+
+    # When
+    responses = [sut.execute(REQUEST) for _ in orders]
+
+    # Then
+    assert [response.availability_by_slot for response in responses] == [expected] * len(orders)
 
 
-def test_that_reconstruct_availability_use_case_execute_with_unknown_unit_failed() -> None:
-    with pytest.raises(UnknownUnitCapacityException, match="prod_a"):
-        reconstruct(None, [])
+def test_that_reconstruct_availability_use_case_execute_with_unknown_unit_failed(
+    sut: ReconstructAvailabilityUseCase,
+) -> None:
+    # Given
+    sut._capacity_repository.retrieve.return_value = None
+
+    # When
+    with pytest.raises(UnknownUnitCapacityException) as error:
+        sut.execute(REQUEST)
+
+    # Then
+    assert str(error.value) == "No capacity known for unit prod_a"
 
 
-def test_that_reconstruct_availability_use_case_execute_with_slot_count_mismatch_failed() -> None:
-    with pytest.raises(SlotCountMismatchException, match=r"foo#1 has 1 slots.*has 2"):
-        reconstruct((9, 9), [outage("foo", 1, 0, (1,))])
+def test_that_reconstruct_availability_use_case_execute_with_slot_count_mismatch_failed(
+    sut: ReconstructAvailabilityUseCase,
+) -> None:
+    # Given
+    sut._capacity_repository.retrieve.return_value = capacity(9, 9)
+    sut._outage_message_repository.list.return_value = [outage("foo", 1, 0, (1,))]
+
+    # When
+    with pytest.raises(SlotCountMismatchException) as error:
+        sut.execute(REQUEST)
+
+    # Then
+    assert str(error.value) == "Message foo#1 has 1 slots, but the capacity of unit prod_a has 2"

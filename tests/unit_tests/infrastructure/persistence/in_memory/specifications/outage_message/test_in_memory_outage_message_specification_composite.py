@@ -15,9 +15,16 @@ from availability.infrastructure.persistence.in_memory.specifications.outage_mes
     InMemoryOutageMessageUnitSpecification,
 )
 
-MESSAGE = OutageMessage(
-    provider="edf", unit="prod_a", message_id="foo", version=1, published_at=2, unavailable_by_slot=(1,)
-)
+
+@pytest.fixture
+def sut() -> InMemoryOutageMessageSpecificationComposite:
+    return InMemoryOutageMessageSpecificationComposite(
+        [
+            InMemoryOutageMessageProviderSpecification(),
+            InMemoryOutageMessageUnitSpecification(),
+            InMemoryOutageMessageMaxPublishedAtSpecification(),
+        ]
+    )
 
 
 @pytest.mark.parametrize(
@@ -31,14 +38,15 @@ MESSAGE = OutageMessage(
     ],
 )
 def test_that_in_memory_outage_message_specification_composite_build_filter_with_criteria_successful(
-    criteria: OutageMessageCriteria, expected: bool
+    sut: InMemoryOutageMessageSpecificationComposite, criteria: OutageMessageCriteria, expected: bool
 ) -> None:
-    sut = InMemoryOutageMessageSpecificationComposite(
-        [
-            InMemoryOutageMessageProviderSpecification(),
-            InMemoryOutageMessageUnitSpecification(),
-            InMemoryOutageMessageMaxPublishedAtSpecification(),
-        ]
+    # Given
+    message = OutageMessage(
+        provider="edf", unit="prod_a", message_id="foo", version=1, published_at=2, unavailable_by_slot=(1,)
     )
 
-    assert sut.build_filter(criteria)(MESSAGE) is expected
+    # When
+    matches = sut.build_filter(criteria)
+
+    # Then
+    assert matches(message) is expected

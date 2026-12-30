@@ -62,27 +62,44 @@ ADDITIONAL_CASES = {
 }
 
 
-@pytest.mark.parametrize("scenario", [pytest.param(text, id=name) for name, text in PUBLIC_CASES.items()])
-def test_that_evaluate_with_public_case_successful(scenario: str) -> None:
-    assert evaluate(scenario) == []
+@pytest.mark.parametrize("case", PUBLIC_CASES)
+def test_that_evaluate_with_public_case_successful(case: str) -> None:
+    # Given
+    scenario = PUBLIC_CASES[case]
+
+    # When
+    failures = evaluate(scenario)
+
+    # Then
+    assert failures == []
 
 
-@pytest.mark.parametrize("scenario", [pytest.param(text, id=name) for name, text in ADDITIONAL_CASES.items()])
-def test_that_evaluate_with_additional_case_successful(scenario: str) -> None:
-    assert evaluate(scenario) == []
+@pytest.mark.parametrize("case", ADDITIONAL_CASES)
+def test_that_evaluate_with_additional_case_successful(case: str) -> None:
+    # Given
+    scenario = ADDITIONAL_CASES[case]
+
+    # When
+    failures = evaluate(scenario)
+
+    # Then
+    assert failures == []
 
 
 def test_that_evaluate_with_wrong_expectations_failed() -> None:
-    failures = evaluate(
-        """
+    # Given
+    scenario = """
         cap: prod_a               | 9-
         umm t0: edf, foo#1+prod_a | 11
         ava t0: edf, prod_a       | 9-
         ava t0: edf, prod_a       | 8-
         ava t1: edf, prod_a       | 8
         """
-    )
 
+    # When
+    failures = evaluate(scenario)
+
+    # Then
     assert failures == [
         "line 4: ava t0: edf, prod_a: expected 9-, got 8-",
         "line 6: ava t1: edf, prod_a: expected 8, got 8-",

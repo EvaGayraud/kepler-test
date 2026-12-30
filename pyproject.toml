@@ -32,6 +32,10 @@ strict = true
 plugins = ["pydantic.mypy"]
 files = ["src", "tests"]
 
+[[tool.mypy.overrides]]
+module = "tests.*"
+disable_error_code = ["attr-defined"]
+
 [tool.importlinter]
 root_package = "availability"
 

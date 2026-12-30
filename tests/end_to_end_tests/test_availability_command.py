@@ -43,27 +43,38 @@ def write_scenario(folder: Path, name: str, text: str) -> Path:
     return path
 
 
-@pytest.mark.parametrize("path", [pytest.param(path, id=path.stem) for path in sorted(EXAMPLES.glob("*.txt"))])
-def test_that_availability_command_with_example_file_successful(path: Path) -> None:
+@pytest.mark.parametrize("name", sorted(path.name for path in EXAMPLES.glob("*.txt")))
+def test_that_availability_command_with_example_file_returns_0(name: str) -> None:
+    # Given
+    path = EXAMPLES / name
+
+    # When
     result = run_command(path)
 
+    # Then
     assert (result.returncode, result.stdout, result.stderr) == (0, f"{path}: OK\n", "")
 
 
-def test_that_availability_command_with_all_rules_successful(tmp_path: Path) -> None:
+def test_that_availability_command_with_all_rules_returns_0(tmp_path: Path) -> None:
+    # Given
     path = write_scenario(tmp_path, "all_rules.txt", ALL_RULES_SCENARIO)
 
+    # When
     result = run_command(path)
 
+    # Then
     assert (result.returncode, result.stdout, result.stderr) == (0, f"{path}: OK\n", "")
 
 
-def test_that_availability_command_with_several_files_failed(tmp_path: Path) -> None:
+def test_that_availability_command_with_several_files_returns_1(tmp_path: Path) -> None:
+    # Given
     mismatching = write_scenario(tmp_path, "mismatching.txt", MISMATCHING_SCENARIO)
     matching = write_scenario(tmp_path, "matching.txt", MATCHING_SCENARIO)
 
+    # When
     result = run_command(mismatching, matching)
 
+    # Then
     assert (result.returncode, result.stdout, result.stderr) == (
         1,
         f"{mismatching}: line 2: ava t0: edf, prod_a: expected 8, got 9\n{matching}: OK\n",
@@ -83,16 +94,24 @@ def test_that_availability_command_with_several_files_failed(tmp_path: Path) -> 
         ),
     ],
 )
-def test_that_availability_command_with_invalid_scenario_failed(tmp_path: Path, text: str, error: str) -> None:
+def test_that_availability_command_with_invalid_scenario_returns_2(tmp_path: Path, text: str, error: str) -> None:
+    # Given
     path = write_scenario(tmp_path, "invalid.txt", text)
 
+    # When
     result = run_command(path)
 
+    # Then
     assert (result.returncode, result.stdout, result.stderr) == (2, "", f"{path}: error: {error}\n")
 
 
-def test_that_availability_command_with_missing_file_failed(tmp_path: Path) -> None:
-    result = run_command(tmp_path / "missing.txt")
+def test_that_availability_command_with_missing_file_returns_2(tmp_path: Path) -> None:
+    # Given
+    path = tmp_path / "missing.txt"
 
+    # When
+    result = run_command(path)
+
+    # Then
     assert result.returncode == 2
     assert "missing.txt: error:" in result.stderr

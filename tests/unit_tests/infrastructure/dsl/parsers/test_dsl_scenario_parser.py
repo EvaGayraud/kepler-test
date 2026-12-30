@@ -18,7 +18,14 @@ def sut() -> DslScenarioParser:
 
 @pytest.mark.parametrize("text", ["cap: prod_a | 9-", "cap:prod_a|9-", "cap : prod_a  |  9-"])
 def test_that_dsl_scenario_parser_parse_with_capacity_line_successful(sut: DslScenarioParser, text: str) -> None:
-    assert sut.parse(text).capacities == (UnitCapacity(unit="prod_a", capacity_by_slot=(9, None)),)
+    # Given
+    expected = (UnitCapacity(unit="prod_a", capacity_by_slot=(9, None)),)
+
+    # When
+    scenario = sut.parse(text)
+
+    # Then
+    assert scenario.capacities == expected
 
 
 @pytest.mark.parametrize(
@@ -30,7 +37,8 @@ def test_that_dsl_scenario_parser_parse_with_capacity_line_successful(sut: DslSc
     ],
 )
 def test_that_dsl_scenario_parser_parse_with_message_line_successful(sut: DslScenarioParser, text: str) -> None:
-    assert sut.parse(text).messages == (
+    # Given
+    expected = (
         OutageMessage(
             provider="edf",
             unit="prod_a",
@@ -41,12 +49,19 @@ def test_that_dsl_scenario_parser_parse_with_message_line_successful(sut: DslSce
         ),
     )
 
+    # When
+    scenario = sut.parse(text)
+
+    # Then
+    assert scenario.messages == expected
+
 
 @pytest.mark.parametrize(
     "text", ["ava t13: edf, prod_a | 8-", "ava t13:edf,prod_a|8-", "ava  t13 : edf , prod_a  |  8-"]
 )
 def test_that_dsl_scenario_parser_parse_with_expectation_line_successful(sut: DslScenarioParser, text: str) -> None:
-    assert sut.parse(text).expectations == (
+    # Given
+    expected = (
         AvailabilityExpectation(
             line_number=1,
             request=ReconstructAvailabilityRequest(provider="edf", unit="prod_a", known_at=13),
@@ -54,13 +69,26 @@ def test_that_dsl_scenario_parser_parse_with_expectation_line_successful(sut: Ds
         ),
     )
 
+    # When
+    scenario = sut.parse(text)
+
+    # Then
+    assert scenario.expectations == expected
+
 
 def test_that_dsl_scenario_parser_parse_without_line_successful(sut: DslScenarioParser) -> None:
-    assert sut.parse("\n  \n") == Scenario(capacities=(), messages=(), expectations=())
+    # Given
+    text = "\n  \n"
+
+    # When
+    scenario = sut.parse(text)
+
+    # Then
+    assert scenario == Scenario(capacities=(), messages=(), expectations=())
 
 
 @pytest.mark.parametrize(
-    "text",
+    "line",
     [
         "foo",
         "cap: prod_a 9",
@@ -73,11 +101,25 @@ def test_that_dsl_scenario_parser_parse_without_line_successful(sut: DslScenario
         "ava: edf, prod_a | 9",
     ],
 )
-def test_that_dsl_scenario_parser_parse_with_invalid_line_failed(sut: DslScenarioParser, text: str) -> None:
-    with pytest.raises(InvalidScenarioException, match="line 3: cannot parse"):
-        sut.parse(f"\ncap: prod_b | 9\n{text}")
+def test_that_dsl_scenario_parser_parse_with_invalid_line_failed(sut: DslScenarioParser, line: str) -> None:
+    # Given
+    text = f"\ncap: prod_b | 9\n{line}"
+
+    # When
+    with pytest.raises(InvalidScenarioException) as error:
+        sut.parse(text)
+
+    # Then
+    assert str(error.value) == f"line 3: cannot parse {line!r}"
 
 
 def test_that_dsl_scenario_parser_parse_with_duplicate_capacity_failed(sut: DslScenarioParser) -> None:
-    with pytest.raises(InvalidScenarioException, match="line 2: capacity of unit prod_a is already defined"):
-        sut.parse("cap: prod_a | 9\ncap: prod_a | 8")
+    # Given
+    text = "cap: prod_a | 9\ncap: prod_a | 8"
+
+    # When
+    with pytest.raises(InvalidScenarioException) as error:
+        sut.parse(text)
+
+    # Then
+    assert str(error.value) == "line 2: capacity of unit prod_a is already defined"
