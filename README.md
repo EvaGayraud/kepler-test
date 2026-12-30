@@ -37,7 +37,8 @@ Requires [uv](https://docs.astral.sh/uv/) and Python 3.12 or later.
 uv run pytest
 ```
 
-- `tests/unit_tests/`: the use case, the parser and the specifications alone, with every reconstruction rule in the use case tests.
+- `tests/unit_tests/`: the use case and the DSL functions alone, with every reconstruction rule in the use case
+  tests.
 - `tests/functional_tests/`: the `evaluate` contract, with the five public cases.
 - `tests/end_to_end_tests/`: the real command in a separate process, with its output and exit codes.
 
@@ -61,7 +62,7 @@ src/availability/
 │   └── services/                              ports: the use case, the repositories
 ├── infrastructure/
 │   ├── dsl/                                   parser, codec, failure formatter
-│   └── persistence/in_memory/                 repositories, criteria and specifications
+│   └── persistence/in_memory/                 repositories
 └── jobs/
     └── evaluate.py                            public entry point, builds the objects and compares each `ava` line
 ```
@@ -83,9 +84,21 @@ add more than it removes. It is a function because the exercise asks for that co
 | A real source (EDF, a database) | a new adapter of the repository ports, passed in `evaluate` |
 | Another overlap or version rule | the private method that holds it in the use case |
 | A new kind of DSL line | a pattern and a branch in `parse_scenario` |
-| A new message filter | a field in the filter and the criteria, and one specification |
+| A new message filter | a field in the filter and a condition in the repository (see below) |
 | MW values instead of digits | the codec and the slot pattern of the parser, nothing in the domain |
 | A new business question | a new folder in `domain/<module>/use_cases/`, with its own model |
+
+### Filters in a larger project
+
+The in-memory repository applies the filter with one plain condition, which is enough for three fixed fields. In a larger
+project, I normally use criteria and specifications, so that filters can grow. A new filter is then:
+
+1. a field in the filter (domain);
+2. a field in the criteria (infrastructure);
+3. a new specification, which applies that field.
+
+Apart from declaring the new specification where the objects are built, nothing else changes: not the use case, not the
+port, not the existing specifications.
 
 ## Algorithm
 
@@ -105,8 +118,8 @@ With `S` slots, `M` messages in the scenario, `m` messages for the queried provi
 - one query: `O(M + m × S)` time, `O(m + S)` additional memory;
 - all queries: `O(Q × (M + m × S))`.
 
-The `M` term comes from the in-memory repository, which checks every message against the specifications. A database
-adapter would turn the same criteria into an indexed query.
+The `M` term comes from the in-memory repository, which checks every message against the filter. A database
+adapter would turn the same filter into an indexed query.
 
 Each query is computed from scratch. This keeps the code stateless and independent of input order. With many queries on
 the same unit, sorting them by time and applying messages incrementally would avoid the repeated work, at the cost of

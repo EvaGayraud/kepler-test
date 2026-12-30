@@ -7,34 +7,15 @@ from availability.infrastructure.persistence.in_memory.in_memory_capacity_reposi
 from availability.infrastructure.persistence.in_memory.in_memory_outage_message_repository import (
     InMemoryOutageMessageRepository,
 )
-from availability.infrastructure.persistence.in_memory.specifications.outage_message.in_memory_outage_message_max_published_at_specification import (
-    InMemoryOutageMessageMaxPublishedAtSpecification,
-)
-from availability.infrastructure.persistence.in_memory.specifications.outage_message.in_memory_outage_message_provider_specification import (
-    InMemoryOutageMessageProviderSpecification,
-)
-from availability.infrastructure.persistence.in_memory.specifications.outage_message.in_memory_outage_message_specification_composite import (
-    InMemoryOutageMessageSpecificationComposite,
-)
-from availability.infrastructure.persistence.in_memory.specifications.outage_message.in_memory_outage_message_unit_specification import (
-    InMemoryOutageMessageUnitSpecification,
-)
 
 
 def evaluate(scenario: str) -> list[str]:
     """Return an empty list if all ava lines match, otherwise human-readable failures."""
     parsed_scenario = parse_scenario(scenario)
 
-    specification_composite = InMemoryOutageMessageSpecificationComposite(
-        [
-            InMemoryOutageMessageProviderSpecification(),
-            InMemoryOutageMessageUnitSpecification(),
-            InMemoryOutageMessageMaxPublishedAtSpecification(),
-        ]
-    )
     reconstruct_availability_use_case = ReconstructAvailabilityUseCase(
         capacity_repository=InMemoryCapacityRepository(parsed_scenario.capacities),
-        outage_message_repository=InMemoryOutageMessageRepository(parsed_scenario.messages, specification_composite),
+        outage_message_repository=InMemoryOutageMessageRepository(parsed_scenario.messages),
     )
 
     failures: list[str] = []
