@@ -40,7 +40,7 @@ uv run pytest
 - `tests/unit_tests/`: the use case and the DSL functions alone, with every reconstruction rule in the use case
   tests.
 - `tests/functional_tests/`: the `evaluate` contract, with the five public cases.
-- `tests/end_to_end_tests/`: the real command in a separate process, with its output and exit codes.
+- `tests/end_to_end_tests/`: `python -m availability` run for real, with its output and exit codes.
 
 Other checks:
 

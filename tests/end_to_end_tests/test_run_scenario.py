@@ -26,27 +26,27 @@ ava t1: edf, prod_a       | 84969-
 """
 
 
-def run_command(scenario: str) -> subprocess.CompletedProcess[str]:
+def run_scenario(scenario: str) -> subprocess.CompletedProcess[str]:
     return subprocess.run([sys.executable, "-m", "availability", scenario], capture_output=True, text=True, check=False)
 
 
-def test_that_availability_command_with_all_rules_returns_0() -> None:
+def test_that_run_scenario_with_all_rules_returns_0() -> None:
     # Given
     scenario = ALL_RULES_SCENARIO
 
     # When
-    result = run_command(scenario)
+    result = run_scenario(scenario)
 
     # Then
     assert (result.returncode, result.stdout, result.stderr) == (0, "OK\n", "")
 
 
-def test_that_availability_command_with_wrong_expectation_returns_1() -> None:
+def test_that_run_scenario_with_wrong_expectation_returns_1() -> None:
     # Given
     scenario = "cap: prod_a | 9\nava t0: edf, prod_a | 8"
 
     # When
-    result = run_command(scenario)
+    result = run_scenario(scenario)
 
     # Then
     assert (result.returncode, result.stdout, result.stderr) == (
@@ -68,12 +68,12 @@ def test_that_availability_command_with_wrong_expectation_returns_1() -> None:
         ),
     ],
 )
-def test_that_availability_command_with_invalid_scenario_returns_1(scenario: str, message: str) -> None:
+def test_that_run_scenario_with_invalid_scenario_returns_1(scenario: str, message: str) -> None:
     # Given
     expected_ending = f"{message}\n"
 
     # When
-    result = run_command(scenario)
+    result = run_scenario(scenario)
 
     # Then
     assert (result.returncode, result.stdout) == (1, "")
