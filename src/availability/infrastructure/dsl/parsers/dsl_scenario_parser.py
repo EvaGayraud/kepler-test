@@ -10,61 +10,52 @@ from availability.infrastructure.dsl.exceptions import InvalidScenarioException
 from availability.infrastructure.dsl.model.availability_expectation import AvailabilityExpectation
 from availability.infrastructure.dsl.model.scenario import Scenario
 
+SPACES_AROUND_SEPARATORS = re.compile(r"\s*([:,#+|])\s*")
 
-class DslScenarioParser:
-    _TIME = r"t(?P<time>[0-9]+)"
-    _PROVIDER = r"(?P<provider>[\w.-]+)"
-    _MESSAGE = r"(?P<message_id>[\w.-]+)\s*#\s*(?P<version>[0-9]+)"
-    _UNIT = r"(?P<unit>[\w.-]+)"
-    _SLOTS = r"(?P<slots>[0-9-]+)"
+CAPACITY_LINE = re.compile(r"cap:(?P<unit>[\w.-]+)\|(?P<slots>[0-9-]+)")
+MESSAGE_LINE = re.compile(
+    r"umm\s+t(?P<time>[0-9]+):(?P<provider>[\w.-]+),"
+    r"(?P<message_id>[\w.-]+)#(?P<version>[0-9]+)\+(?P<unit>[\w.-]+)\|(?P<slots>[0-9-]+)"
+)
+EXPECTATION_LINE = re.compile(r"ava\s+t(?P<time>[0-9]+):(?P<provider>[\w.-]+),(?P<unit>[\w.-]+)\|(?P<slots>[0-9-]+)")
 
-    _CAPACITY_LINE = re.compile(rf"cap\s*:\s*{_UNIT}\s*\|\s*{_SLOTS}")
-    _MESSAGE_LINE = re.compile(rf"umm\s+{_TIME}\s*:\s*{_PROVIDER}\s*,\s*{_MESSAGE}\s*\+\s*{_UNIT}\s*\|\s*{_SLOTS}")
-    _EXPECTATION_LINE = re.compile(rf"ava\s+{_TIME}\s*:\s*{_PROVIDER}\s*,\s*{_UNIT}\s*\|\s*{_SLOTS}")
 
-    def parse(self, text: str) -> Scenario:
-        capacities: dict[str, UnitCapacity] = {}
-        messages: list[OutageMessage] = []
-        expectations: list[AvailabilityExpectation] = []
+def parse_scenario(text: str) -> Scenario:
+    capacities: dict[str, UnitCapacity] = {}
+    messages: list[OutageMessage] = []
+    expectations: list[AvailabilityExpectation] = []
 
-        for number, raw_line in enumerate(text.splitlines(), start=1):
-            line = raw_line.strip()
-            if not line:
-                continue
-            if match := self._CAPACITY_LINE.fullmatch(line):
-                capacity = self._build_capacity(match)
-                if capacity.unit in capacities:
-                    raise InvalidScenarioException(number, f"capacity of unit {capacity.unit} is already defined")
-                capacities[capacity.unit] = capacity
-            elif match := self._MESSAGE_LINE.fullmatch(line):
-                messages.append(self._build_message(match))
-            elif match := self._EXPECTATION_LINE.fullmatch(line):
-                expectations.append(self._build_expectation(match, number))
-            else:
-                raise InvalidScenarioException(number, f"cannot parse {line!r}")
+    for number, raw_line in enumerate(text.splitlines(), start=1):
+        line = SPACES_AROUND_SEPARATORS.sub(r"\1", raw_line.strip())
+        if not line:
+            continue
+        if match := CAPACITY_LINE.fullmatch(line):
+            unit = match["unit"]
+            if unit in capacities:
+                raise InvalidScenarioException(number, f"capacity of unit {unit} is already defined")
+            capacities[unit] = UnitCapacity(unit=unit, capacity_by_slot=decode_slot_values(match["slots"]))
+        elif match := MESSAGE_LINE.fullmatch(line):
+            messages.append(
+                OutageMessage(
+                    provider=match["provider"],
+                    unit=match["unit"],
+                    message_id=match["message_id"],
+                    version=int(match["version"]),
+                    published_at=int(match["time"]),
+                    unavailable_by_slot=decode_slot_values(match["slots"]),
+                )
+            )
+        elif match := EXPECTATION_LINE.fullmatch(line):
+            expectations.append(
+                AvailabilityExpectation(
+                    line_number=number,
+                    request=ReconstructAvailabilityRequest(
+                        provider=match["provider"], unit=match["unit"], known_at=int(match["time"])
+                    ),
+                    expected_by_slot=decode_slot_values(match["slots"]),
+                )
+            )
+        else:
+            raise InvalidScenarioException(number, f"cannot parse {raw_line.strip()!r}")
 
-        return Scenario(
-            capacities=tuple(capacities.values()), messages=tuple(messages), expectations=tuple(expectations)
-        )
-
-    def _build_capacity(self, match: re.Match[str]) -> UnitCapacity:
-        return UnitCapacity(unit=match["unit"], capacity_by_slot=decode_slot_values(match["slots"]))
-
-    def _build_message(self, match: re.Match[str]) -> OutageMessage:
-        return OutageMessage(
-            provider=match["provider"],
-            unit=match["unit"],
-            message_id=match["message_id"],
-            version=int(match["version"]),
-            published_at=int(match["time"]),
-            unavailable_by_slot=decode_slot_values(match["slots"]),
-        )
-
-    def _build_expectation(self, match: re.Match[str], line_number: int) -> AvailabilityExpectation:
-        return AvailabilityExpectation(
-            line_number=line_number,
-            request=ReconstructAvailabilityRequest(
-                provider=match["provider"], unit=match["unit"], known_at=int(match["time"])
-            ),
-            expected_by_slot=decode_slot_values(match["slots"]),
-        )
+    return Scenario(capacities=tuple(capacities.values()), messages=tuple(messages), expectations=tuple(expectations))

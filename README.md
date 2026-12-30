@@ -74,17 +74,16 @@ because it would only forward calls.
 
 The use case and the repositories sit behind ports, because that is where the outside world plugs in. The use case
 receives nothing but those ports. Its rules are private methods, because they are the use case itself, and tests cover
-them through `execute`. The parser is a plain class, because an interface with one implementation would only add a file,
-and the slot codec is two functions, because it holds no state. `evaluate` builds the objects by hand, in one place:
-with a single entry point, a dependency injection framework would add more than it removes. It is a function because the
-exercise asks for that contract, and the script calls it too. `import-linter` checks that the domain and the
-infrastructure never import `jobs/`.
+them through `execute`. The parser, the slot codec and the failure formatter are functions, because they hold no state.
+`evaluate` builds the objects by hand, in one place: with a single entry point, a dependency injection framework would
+add more than it removes. It is a function because the exercise asks for that contract, and the script calls it too.
+`import-linter` checks that the domain and the infrastructure never import `jobs/`.
 
 | To add… | Change… |
 | --- | --- |
 | A real source (EDF, a database) | a new adapter of the repository ports, passed in `evaluate` |
 | Another overlap or version rule | the private method that holds it in the use case |
-| A new kind of DSL line | a pattern and a builder method in `DslScenarioParser` |
+| A new kind of DSL line | a pattern and a branch in `parse_scenario` |
 | A new message filter | a field in the filter and the criteria, and one specification |
 | MW values instead of digits | the codec and the slot pattern of the parser, nothing in the domain |
 | A new business question | a new folder in `domain/<module>/use_cases/`, with its own model |

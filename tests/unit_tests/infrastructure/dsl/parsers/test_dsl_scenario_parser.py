@@ -8,21 +8,16 @@ from availability.domain.availability.use_cases.reconstruct_availability.reconst
 from availability.infrastructure.dsl.exceptions import InvalidScenarioException
 from availability.infrastructure.dsl.model.availability_expectation import AvailabilityExpectation
 from availability.infrastructure.dsl.model.scenario import Scenario
-from availability.infrastructure.dsl.parsers.dsl_scenario_parser import DslScenarioParser
-
-
-@pytest.fixture
-def sut() -> DslScenarioParser:
-    return DslScenarioParser()
+from availability.infrastructure.dsl.parsers.dsl_scenario_parser import parse_scenario
 
 
 @pytest.mark.parametrize("text", ["cap: prod_a | 9-", "cap:prod_a|9-", "cap : prod_a  |  9-"])
-def test_that_dsl_scenario_parser_parse_with_capacity_line_successful(sut: DslScenarioParser, text: str) -> None:
+def test_that_parse_scenario_with_capacity_line_successful(text: str) -> None:
     # Given
     expected = (UnitCapacity(unit="prod_a", capacity_by_slot=(9, None)),)
 
     # When
-    scenario = sut.parse(text)
+    scenario = parse_scenario(text)
 
     # Then
     assert scenario.capacities == expected
@@ -36,7 +31,7 @@ def test_that_dsl_scenario_parser_parse_with_capacity_line_successful(sut: DslSc
         "umm  t12 : edf , 05470_EDF_T_00300012 # 10 + prod_a  |  1-",
     ],
 )
-def test_that_dsl_scenario_parser_parse_with_message_line_successful(sut: DslScenarioParser, text: str) -> None:
+def test_that_parse_scenario_with_message_line_successful(text: str) -> None:
     # Given
     expected = (
         OutageMessage(
@@ -50,7 +45,7 @@ def test_that_dsl_scenario_parser_parse_with_message_line_successful(sut: DslSce
     )
 
     # When
-    scenario = sut.parse(text)
+    scenario = parse_scenario(text)
 
     # Then
     assert scenario.messages == expected
@@ -59,7 +54,7 @@ def test_that_dsl_scenario_parser_parse_with_message_line_successful(sut: DslSce
 @pytest.mark.parametrize(
     "text", ["ava t13: edf, prod_a | 8-", "ava t13:edf,prod_a|8-", "ava  t13 : edf , prod_a  |  8-"]
 )
-def test_that_dsl_scenario_parser_parse_with_expectation_line_successful(sut: DslScenarioParser, text: str) -> None:
+def test_that_parse_scenario_with_expectation_line_successful(text: str) -> None:
     # Given
     expected = (
         AvailabilityExpectation(
@@ -70,18 +65,18 @@ def test_that_dsl_scenario_parser_parse_with_expectation_line_successful(sut: Ds
     )
 
     # When
-    scenario = sut.parse(text)
+    scenario = parse_scenario(text)
 
     # Then
     assert scenario.expectations == expected
 
 
-def test_that_dsl_scenario_parser_parse_without_line_successful(sut: DslScenarioParser) -> None:
+def test_that_parse_scenario_without_line_successful() -> None:
     # Given
     text = "\n  \n"
 
     # When
-    scenario = sut.parse(text)
+    scenario = parse_scenario(text)
 
     # Then
     assert scenario == Scenario(capacities=(), messages=(), expectations=())
@@ -101,25 +96,25 @@ def test_that_dsl_scenario_parser_parse_without_line_successful(sut: DslScenario
         "ava: edf, prod_a | 9",
     ],
 )
-def test_that_dsl_scenario_parser_parse_with_invalid_line_failed(sut: DslScenarioParser, line: str) -> None:
+def test_that_parse_scenario_with_invalid_line_failed(line: str) -> None:
     # Given
     text = f"\ncap: prod_b | 9\n{line}"
 
     # When
     with pytest.raises(InvalidScenarioException) as error:
-        sut.parse(text)
+        parse_scenario(text)
 
     # Then
     assert str(error.value) == f"line 3: cannot parse {line!r}"
 
 
-def test_that_dsl_scenario_parser_parse_with_duplicate_capacity_failed(sut: DslScenarioParser) -> None:
+def test_that_parse_scenario_with_duplicate_capacity_failed() -> None:
     # Given
     text = "cap: prod_a | 9\ncap: prod_a | 8"
 
     # When
     with pytest.raises(InvalidScenarioException) as error:
-        sut.parse(text)
+        parse_scenario(text)
 
     # Then
     assert str(error.value) == "line 2: capacity of unit prod_a is already defined"
