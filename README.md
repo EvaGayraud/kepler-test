@@ -33,7 +33,7 @@ Requires [uv](https://docs.astral.sh/uv/) and Python 3.12 or later.
 uv run pytest
 ```
 
-- `tests/unit_tests/`: each class or function alone, with every reconstruction rule in the use case tests.
+- `tests/unit_tests/`: the use case, the parser and the specifications alone, with every reconstruction rule in the use case tests.
 - `tests/functional_tests/`: the `evaluate` contract, with the five public cases.
 - `tests/end_to_end_tests/`: the real command in a separate process, with its output and exit codes.
 
