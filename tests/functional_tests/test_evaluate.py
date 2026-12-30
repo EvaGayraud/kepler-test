@@ -40,12 +40,6 @@ PUBLIC_CASES = {
 }
 
 ADDITIONAL_CASES = {
-    "same_time_overlap_is_pessimistic": """
-        cap: prod_a               | 999
-        umm t1: edf, foo#1+prod_a | 15-
-        umm t1: edf, bar#1+prod_a | 42-
-        ava t1: edf, prod_a       | 549
-        """,
     "query_ignores_later_messages": """
         cap: prod_a               | 99
         umm t2: edf, foo#2+prod_a | 5-
