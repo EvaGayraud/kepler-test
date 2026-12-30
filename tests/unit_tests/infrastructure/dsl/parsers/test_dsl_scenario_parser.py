@@ -5,7 +5,6 @@ from availability.domain.availability.use_cases.reconstruct_availability.model.u
 from availability.domain.availability.use_cases.reconstruct_availability.reconstruct_availability_request import (
     ReconstructAvailabilityRequest,
 )
-from availability.infrastructure.dsl.codecs.digit_slot_values_codec import DigitSlotValuesCodec
 from availability.infrastructure.dsl.exceptions import InvalidScenarioException
 from availability.infrastructure.dsl.model.availability_expectation import AvailabilityExpectation
 from availability.infrastructure.dsl.model.scenario import Scenario
@@ -14,7 +13,7 @@ from availability.infrastructure.dsl.parsers.dsl_scenario_parser import DslScena
 
 @pytest.fixture
 def sut() -> DslScenarioParser:
-    return DslScenarioParser(DigitSlotValuesCodec())
+    return DslScenarioParser()
 
 
 @pytest.mark.parametrize("text", ["cap: prod_a | 9-", "cap:prod_a|9-", "cap : prod_a  |  9-"])

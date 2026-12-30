@@ -66,10 +66,11 @@ because it would only forward calls.
 
 The use case and the repositories sit behind ports, because that is where the outside world plugs in. The use case
 receives nothing but those ports. Its rules are private methods, because they are the use case itself, and tests cover
-them through `execute`. The parser and the codec are plain classes: each has one implementation, so an interface would
-only add a file. `evaluate` builds the objects by hand, in one place: with a single entry point, a dependency injection
-framework would add more than it removes. It is the only function, because the exercise asks for that contract; the
-script calls it too. `import-linter` checks that the domain and the infrastructure never import `jobs/`.
+them through `execute`. The parser is a plain class, because an interface with one implementation would only add a file,
+and the slot codec is two functions, because it holds no state. `evaluate` builds the objects by hand, in one place:
+with a single entry point, a dependency injection framework would add more than it removes. It is a function because the
+exercise asks for that contract, and the script calls it too. `import-linter` checks that the domain and the
+infrastructure never import `jobs/`.
 
 | To add… | Change… |
 | --- | --- |
