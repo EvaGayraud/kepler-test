@@ -18,8 +18,18 @@ ava t0: edf, prod_a       | 8-
 
 ## Run a scenario
 
+Save a scenario in a text file, for example `scenario.txt`:
+
+```
+cap: prod_a               | 9-
+umm t0: edf, foo#1+prod_a | 11
+ava t0: edf, prod_a       | 8-
+```
+
+Then run:
+
 ```bash
-uv run python -m availability examples/version_update.txt
+uv run python -m availability scenario.txt
 ```
 
 Each file holds one scenario, and several files can be given. The exit code is 0 when every `ava` line matches, 1 when
