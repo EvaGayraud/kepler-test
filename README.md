@@ -42,6 +42,9 @@ uv run pytest
 - `tests/functional_tests/`: the `evaluate` contract, with the five public cases.
 - `tests/end_to_end_tests/`: `python -m availability` run for real, with its output and exit codes.
 
+Inside each folder, a test sits at the same path as the code it covers: `src/availability/jobs/evaluate.py` is tested in
+`tests/functional_tests/jobs/test_evaluate.py`.
+
 Other checks:
 
 ```bash
