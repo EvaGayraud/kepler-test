@@ -6,4 +6,4 @@ class ReconstructAvailabilityRequest(BaseModel):
 
     provider: str
     unit: str
-    logical_time: int
+    time: int
