@@ -59,7 +59,7 @@ def test_that_parse_scenario_with_expectation_line_successful(text: str) -> None
     expected = (
         AvailabilityExpectation(
             line_number=1,
-            request=ReconstructAvailabilityRequest(provider="edf", unit="prod_a", known_at=13),
+            request=ReconstructAvailabilityRequest(provider="edf", unit="prod_a", logical_time=13),
             expected_by_slot=(8, None),
         ),
     )

@@ -6,7 +6,7 @@ from availability.infrastructure.dsl.model.availability_expectation import Avail
 def format_failure(expectation: AvailabilityExpectation, actual_by_slot: SlotValues) -> str:
     request = expectation.request
     return (
-        f"line {expectation.line_number}: ava t{request.known_at}: {request.provider}, {request.unit}: "
+        f"line {expectation.line_number}: ava t{request.logical_time}: {request.provider}, {request.unit}: "
         f"expected {encode_slot_values(expectation.expected_by_slot)}, "
         f"computed {encode_slot_values(actual_by_slot)}"
     )

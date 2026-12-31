@@ -26,7 +26,7 @@ from availability.domain.availability.use_cases.reconstruct_availability.service
     OutageMessageRepository,
 )
 
-REQUEST = ReconstructAvailabilityRequest(provider="edf", unit="prod_a", known_at=9)
+REQUEST = ReconstructAvailabilityRequest(provider="edf", unit="prod_a", logical_time=9)
 
 
 def outage(message_id: str, version: int, published_at: int, unavailable_by_slot: SlotValues) -> OutageMessage:

@@ -50,7 +50,7 @@ def parse_scenario(text: str) -> Scenario:
                 AvailabilityExpectation(
                     line_number=number,
                     request=ReconstructAvailabilityRequest(
-                        provider=match["provider"], unit=match["unit"], known_at=int(match["time"])
+                        provider=match["provider"], unit=match["unit"], logical_time=int(match["time"])
                     ),
                     expected_by_slot=decode_slot_values(match["slots"]),
                 )

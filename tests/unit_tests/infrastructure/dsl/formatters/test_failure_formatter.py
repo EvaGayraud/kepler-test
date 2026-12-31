@@ -9,7 +9,7 @@ def test_that_format_failure_with_expectation_successful() -> None:
     # Given
     expectation = AvailabilityExpectation(
         line_number=4,
-        request=ReconstructAvailabilityRequest(provider="edf", unit="prod_a", known_at=2),
+        request=ReconstructAvailabilityRequest(provider="edf", unit="prod_a", logical_time=2),
         expected_by_slot=(9, None),
     )
 
