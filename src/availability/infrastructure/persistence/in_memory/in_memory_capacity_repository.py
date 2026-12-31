@@ -1,9 +1,7 @@
 from collections.abc import Iterable
 
-from availability.domain.availability.use_cases.reconstruct_availability.model.unit_capacity import UnitCapacity
-from availability.domain.availability.use_cases.reconstruct_availability.services.capacity_repository import (
-    CapacityRepository,
-)
+from availability.domain.availability.use_cases.reconstruct.model.unit_capacity import UnitCapacity
+from availability.domain.availability.use_cases.reconstruct.services.capacity_repository import CapacityRepository
 
 
 class InMemoryCapacityRepository(CapacityRepository):

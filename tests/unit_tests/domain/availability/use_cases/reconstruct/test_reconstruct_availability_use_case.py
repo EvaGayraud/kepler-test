@@ -3,26 +3,24 @@ from unittest.mock import Mock
 
 import pytest
 
-from availability.domain.availability.use_cases.reconstruct_availability.exceptions import (
+from availability.domain.availability.use_cases.reconstruct.exceptions import (
     SlotCountMismatchException,
     UnknownUnitCapacityException,
 )
-from availability.domain.availability.use_cases.reconstruct_availability.filters.list_outage_message_filter import (
+from availability.domain.availability.use_cases.reconstruct.filters.list_outage_message_filter import (
     ListOutageMessageFilter,
 )
-from availability.domain.availability.use_cases.reconstruct_availability.model.outage_message import OutageMessage
-from availability.domain.availability.use_cases.reconstruct_availability.model.slot_values import SlotValues
-from availability.domain.availability.use_cases.reconstruct_availability.model.unit_capacity import UnitCapacity
-from availability.domain.availability.use_cases.reconstruct_availability.reconstruct_availability_request import (
+from availability.domain.availability.use_cases.reconstruct.model.outage_message import OutageMessage
+from availability.domain.availability.use_cases.reconstruct.model.slot_values import SlotValues
+from availability.domain.availability.use_cases.reconstruct.model.unit_capacity import UnitCapacity
+from availability.domain.availability.use_cases.reconstruct.reconstruct_availability_request import (
     ReconstructAvailabilityRequest,
 )
-from availability.domain.availability.use_cases.reconstruct_availability.reconstruct_availability_use_case import (
+from availability.domain.availability.use_cases.reconstruct.reconstruct_availability_use_case import (
     ReconstructAvailabilityUseCase,
 )
-from availability.domain.availability.use_cases.reconstruct_availability.services.capacity_repository import (
-    CapacityRepository,
-)
-from availability.domain.availability.use_cases.reconstruct_availability.services.outage_message_repository import (
+from availability.domain.availability.use_cases.reconstruct.services.capacity_repository import CapacityRepository
+from availability.domain.availability.use_cases.reconstruct.services.outage_message_repository import (
     OutageMessageRepository,
 )
 

@@ -1,7 +1,7 @@
 from pydantic import BaseModel, ConfigDict
 
-from availability.domain.availability.use_cases.reconstruct_availability.model.slot_values import SlotValues
-from availability.domain.availability.use_cases.reconstruct_availability.reconstruct_availability_request import (
+from availability.domain.availability.use_cases.reconstruct.model.slot_values import SlotValues
+from availability.domain.availability.use_cases.reconstruct.reconstruct_availability_request import (
     ReconstructAvailabilityRequest,
 )
 

@@ -1,9 +1,9 @@
 from abc import ABC, abstractmethod
 
-from availability.domain.availability.use_cases.reconstruct_availability.reconstruct_availability_request import (
+from availability.domain.availability.use_cases.reconstruct.reconstruct_availability_request import (
     ReconstructAvailabilityRequest,
 )
-from availability.domain.availability.use_cases.reconstruct_availability.reconstruct_availability_response import (
+from availability.domain.availability.use_cases.reconstruct.reconstruct_availability_response import (
     ReconstructAvailabilityResponse,
 )
 

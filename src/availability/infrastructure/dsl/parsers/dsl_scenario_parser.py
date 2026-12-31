@@ -1,8 +1,8 @@
 import re
 
-from availability.domain.availability.use_cases.reconstruct_availability.model.outage_message import OutageMessage
-from availability.domain.availability.use_cases.reconstruct_availability.model.unit_capacity import UnitCapacity
-from availability.domain.availability.use_cases.reconstruct_availability.reconstruct_availability_request import (
+from availability.domain.availability.use_cases.reconstruct.model.outage_message import OutageMessage
+from availability.domain.availability.use_cases.reconstruct.model.unit_capacity import UnitCapacity
+from availability.domain.availability.use_cases.reconstruct.reconstruct_availability_request import (
     ReconstructAvailabilityRequest,
 )
 from availability.infrastructure.dsl.codecs.slot_values_codec import decode_slot_values

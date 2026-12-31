@@ -43,11 +43,11 @@ Other checks: `uv run ruff check && uv run ruff format --check && uv run mypy &&
 
 ```
 src/availability/
-├── domain/availability/use_cases/reconstruct_availability/   the use case, its model, filter and ports
+├── domain/availability/use_cases/reconstruct/   the use case, its model, filter and ports
 ├── infrastructure/
-│   ├── dsl/                                                  parser, slot codec, failure formatter
-│   └── persistence/in_memory/                                repositories
-└── jobs/evaluate.py                                          entry point, builds the objects
+│   ├── dsl/                                     parser, slot codec, failure formatter
+│   └── persistence/in_memory/                   repositories
+└── jobs/evaluate.py                             entry point, builds the objects
 ```
 
 The code is organised by use case: its folder holds everything it needs, and its rules are private methods. There are no

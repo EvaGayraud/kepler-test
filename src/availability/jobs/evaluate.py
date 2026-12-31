@@ -1,4 +1,4 @@
-from availability.domain.availability.use_cases.reconstruct_availability.reconstruct_availability_use_case import (
+from availability.domain.availability.use_cases.reconstruct.reconstruct_availability_use_case import (
     ReconstructAvailabilityUseCase,
 )
 from availability.infrastructure.dsl.formatters.failure_formatter import format_failure

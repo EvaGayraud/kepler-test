@@ -1,4 +1,4 @@
-from availability.domain.availability.use_cases.reconstruct_availability.model.slot_values import SlotValues
+from availability.domain.availability.use_cases.reconstruct.model.slot_values import SlotValues
 from availability.infrastructure.dsl.codecs.slot_values_codec import encode_slot_values
 from availability.infrastructure.dsl.model.availability_expectation import AvailabilityExpectation
 
