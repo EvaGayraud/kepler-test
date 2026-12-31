@@ -54,13 +54,6 @@ The code is organised by use case: its folder holds everything it needs, and its
 entities or aggregates, because the input is immutable and the output is computed. The domain never imports the
 infrastructure, and `import-linter` checks it.
 
-| To add… | Change… |
-| --- | --- |
-| A real source (EDF, a database) | a new adapter of the repository ports, passed in `evaluate` |
-| Another overlap or version rule | the private method that holds it in the use case |
-| A new kind of DSL line | a pattern and a branch in `parse_scenario` |
-| A new message filter | a field in the filter and a condition in the repository |
-
 In a larger project, I normally use criteria and specifications for filters. A new filter is then a field in the filter
 (domain), a field in the criteria (infrastructure) and a new specification, without touching the existing ones.
 
@@ -73,14 +66,8 @@ For each `ava` line:
 3. For each slot, keep the latest publication, then the highest unavailability.
 4. Return `max(capacity - unavailable, 0)`, or `-` when the capacity is unknown.
 
-With `S` slots, `M` messages, `m` messages for the queried provider and unit, and `Q` queries:
-
-- parsing: `O(M × S)` time and memory;
-- all queries: `O(Q × (M + m × S))` time.
-
-Each query is computed from scratch, which is simple and independent of line order. With many queries, applying the
-messages incrementally in time order would avoid repeated work, but a new version can clear slots, which is harder to
-handle.
+With `S` slots, `M` messages, and `m` messages for the queried provider and unit, parsing is `O(M × S)` and each query is
+`O(M + m × S)`. Each query is computed from scratch: this is simple, but many queries repeat the same work.
 
 ## Assumptions
 
@@ -91,6 +78,5 @@ handle.
 - **Same version published twice**: both stay active, and the overlap rules apply between them.
 - **`-` and `0` differ**: `-` says nothing about the slot. `0` means nothing is unavailable, and replaces an earlier outage.
 - **Outage above capacity**: availability stops at 0 (public case 2).
-- **As-of**: `ava t2` includes messages published at `t2`.
 - **Invalid input**: an unreadable line, a duplicate capacity, a missing capacity, or a message whose slot count differs from the
   capacity raises an exception. The last two are only checked for the units and messages that a query uses.
