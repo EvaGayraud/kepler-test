@@ -105,7 +105,7 @@ def test_that_parse_scenario_with_invalid_line_failed(line: str) -> None:
         parse_scenario(text)
 
     # Then
-    assert str(error.value) == f"line 3: cannot parse {line!r}"
+    assert str(error.value) == f"line 2: cannot parse {line!r}"
 
 
 def test_that_parse_scenario_with_duplicate_capacity_failed() -> None:

@@ -25,7 +25,7 @@ def parse_scenario(text: str) -> Scenario:
     messages: list[OutageMessage] = []
     expectations: list[AvailabilityExpectation] = []
 
-    for number, raw_line in enumerate(text.splitlines(), start=1):
+    for number, raw_line in enumerate(text.strip().splitlines(), start=1):
         line = SPACES_AROUND_SEPARATORS.sub(r"\1", raw_line.strip())
         if not line:
             continue

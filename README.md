@@ -14,7 +14,7 @@ ava t0: edf, prod_a       | 8-
 ```
 
 `evaluate` returns one readable failure for each `ava` line that does not match, for example
-`line 4: ava t0: edf, prod_a: expected 9-, got 8-`. A malformed or incoherent scenario raises an exception instead.
+`line 3: ava t0: edf, prod_a: expected 9-, got 8-`. A malformed or incoherent scenario raises an exception instead.
 
 ## Run a scenario
 
