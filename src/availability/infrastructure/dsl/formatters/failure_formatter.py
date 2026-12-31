@@ -8,5 +8,5 @@ def format_failure(expectation: AvailabilityExpectation, actual_by_slot: SlotVal
     return (
         f"line {expectation.line_number}: ava t{request.known_at}: {request.provider}, {request.unit}: "
         f"expected {encode_slot_values(expectation.expected_by_slot)}, "
-        f"got {encode_slot_values(actual_by_slot)}"
+        f"computed {encode_slot_values(actual_by_slot)}"
     )

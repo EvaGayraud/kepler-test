@@ -17,4 +17,4 @@ def test_that_format_failure_with_expectation_successful() -> None:
     failure = format_failure(expectation, (8, None))
 
     # Then
-    assert failure == "line 4: ava t2: edf, prod_a: expected 9-, got 8-"
+    assert failure == "line 4: ava t2: edf, prod_a: expected 9-, computed 8-"

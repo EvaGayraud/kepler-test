@@ -51,7 +51,7 @@ def test_that_run_scenario_with_wrong_expectation_returns_1() -> None:
     # Then
     assert (result.returncode, result.stdout, result.stderr) == (
         1,
-        "line 2: ava t0: edf, prod_a: expected 8, got 9\n",
+        "line 2: ava t0: edf, prod_a: expected 8, computed 9\n",
         "",
     )
 
