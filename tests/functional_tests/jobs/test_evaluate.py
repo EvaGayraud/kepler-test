@@ -152,3 +152,23 @@ def test_that_evaluate_with_missing_expected_slot_failed() -> None:
 
     # Then
     assert failures == ["line 3: ava t0: edf, prod_a: expected 8, computed 8-"]
+
+
+def test_that_evaluate_with_several_wrong_expected_values_failed() -> None:
+    # Given
+    scenario = """
+        cap: prod_a               | 9-
+        umm t1: edf, foo#1+prod_a | 11
+        ava t0: edf, prod_a       | 8-
+        ava t1: edf, prod_a       | 8-
+        ava t2: edf, prod_a       | 9-
+        """
+
+    # When
+    failures = evaluate(scenario)
+
+    # Then
+    assert failures == [
+        "line 3: ava t0: edf, prod_a: expected 8-, computed 9-",
+        "line 5: ava t2: edf, prod_a: expected 9-, computed 8-",
+    ]
